@@ -12,9 +12,8 @@ Persönliche Weinkeller-Verwaltung. Backend: Supabase (Projekt `cdxmdavnspgczenh
 - Tabellen `public.notvorrat_artikel` und `public.notvorrat_soll` im selben Supabase-Projekt, Policy "Nur Besitzer".
 - `manifest-notvorrat.json`, `icon-notvorrat-*.png`: Installation auf dem Homescreen.
 
-## Weitere Dateien
-- `weinkeller-dashboard.html`: altes Dashboard (zeigt seit der Policy-Umstellung keine Daten, wird im Ausbau ersetzt).
-- `archiv/`: alte Versionen der App (`weinkeller-fixed-v2.html`, `weinkeller-fixed.html`, `weinkeller-v3.html`), ohne Login, funktionieren nicht mehr.
+## Entfernt (Dezember 2026)
+- `weinkeller-dashboard.html` und `archiv/` (alte Apps ohne Login, funktionierten nicht mehr). Sie sind in der Git-Historie weiter abrufbar.
 
 ## Stand
 Siehe `APP2_STAND_20261018.md` im Claude-Projekt "Weine".
