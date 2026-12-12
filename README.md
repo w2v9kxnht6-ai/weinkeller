@@ -15,5 +15,8 @@ Persönliche Weinkeller-Verwaltung. Backend: Supabase (Projekt `cdxmdavnspgczenh
 ## Entfernt (Dezember 2026)
 - `weinkeller-dashboard.html` und `archiv/` (alte Apps ohne Login, funktionierten nicht mehr). Sie sind in der Git-Historie weiter abrufbar.
 
+## Test
+- `node tests/app-test.js` prüft die App mit erfundenen Testdaten (Playwright, ohne Netz und ohne echte Datenbank).
+
 ## Stand
 Siehe `APP2_STAND_20261018.md` im Claude-Projekt "Weine".
