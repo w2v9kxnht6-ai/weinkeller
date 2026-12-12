@@ -525,7 +525,7 @@ function sheetHtml(){
     if(sh.ring!=null&&sh.ring!==ringOf(r))h+='<p class="info">Vorschlag übernommen: '+esc(sh.ring)+'. Erst mit Speichern wirksam.</p>';
     h+='<div class="two" style="grid-template-columns:1fr 1fr"><label>Trinkreife von<input id="f-von" type="text" inputmode="numeric" value="'+esc(r.trinkreife_start||'')+'" placeholder="z. B. 2026"></label><label>bis<input id="f-bis" type="text" value="'+esc(r.trinkreife_ende||'')+'" placeholder="z. B. 2035 oder 2035+"></label></div>';
     h+='<label>Notiz<textarea id="f-notiz" rows="4">'+esc(r.notiz||'')+'</textarea></label>';
-    if(g.n>1)h+='<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px"><input id="f-all" type="checkbox" style="width:22px;height:22px;margin:0;flex:none"> Ring und Trinkfenster auch für die anderen '+(g.n-1)+' Flaschen dieses Weins</label>';
+    if(g.n>1)h+='<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px"><input id="f-all" type="checkbox" style="width:22px;height:22px;margin:0;flex:none"> Ring und Trinkfenster auch für '+(g.n===2?'die andere Flasche':'die anderen '+(g.n-1)+' Flaschen')+' dieses Weins</label>';
     h+='<p class="info">Die Notiz gilt nur für ID '+r.id+'. Bei Blau muss die Notiz „Grund Blau: …“ enthalten.</p>';
   }else if(sh.type==='drink'){
     var today=new Date();today=today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
