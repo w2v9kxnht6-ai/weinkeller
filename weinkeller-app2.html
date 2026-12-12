@@ -142,7 +142,8 @@ h1{margin:0;font-weight:700;font-size:38px;line-height:1;letter-spacing:-.02em}
 <script>
 (function(){
 'use strict';
-var VERSION='v2.7.2 · 29.10.2026';
+var VERSION='v2.8.0 · 12.12.2026';
+var BUDGET=1500,BUDGET_MAX=1800;
 var ALLOW_SKIP=false; /* entfernen, sobald die Policy auf Login umgestellt ist */
 var SUPA_URL='https://cdxmdavnspgczenhgjmk.supabase.co';
 var SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNkeG1kYXZuc3BnY3plbmhnam1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzExMDI2NDEsImV4cCI6MjA4NjY3ODY0MX0.HgoScNFXdOTFKmPn5lJuh7V0GAoABPz61p1JcjDovbE';
@@ -179,7 +180,9 @@ function flag(l){return FLAG[l]||''}
 function jgOf(r){return r.jahrgang?String(r.jahrgang):'ohne'}
 function fval(r,k){return k==='jg'?jgOf(r):(r[FCOL[k]]||'')}
 function fvals(r,k){if(k==='reb')return Array.isArray(r.rebsorten)?r.rebsorten:[];var v=fval(r,k);return v?[v]:[]}
-var DQ=[['ek','Ohne Einkaufspreis',function(r){return num(r.einkaufspreis)==null}],['tf','Ohne Trinkfenster',function(r){return year(r.trinkreife_start)==null&&year(r.trinkreife_ende)==null}],['wert','Wert nicht geprüft',function(r){return !r.wert_geprueft_am}],['reb','Ohne Rebsorte',function(r){return !(Array.isArray(r.rebsorten)&&r.rebsorten.length)}],['saeure','Ohne Säure',function(r){return num(r.saeure)==null}],['alk','Ohne Alkohol',function(r){return !String(r.alkohol||'').trim()}]];
+var DQ=[['ek','Ohne Einkaufspreis',function(r){return num(r.einkaufspreis)==null}],['tf','Ohne Trinkfenster',function(r){return year(r.trinkreife_start)==null&&year(r.trinkreife_ende)==null}],['wert','Wert nicht geprüft',function(r){return !r.wert_geprueft_am}],['reb','Ohne Rebsorte',function(r){return !(Array.isArray(r.rebsorten)&&r.rebsorten.length)}],['saeure','Ohne Säure',function(r){return num(r.saeure)==null}],['alk','Ohne Alkohol',function(r){return !String(r.alkohol||'').trim()}],['kauf','Ohne Kaufdatum',function(r){return !r.kaufdatum}]];
+var LEG=[['100 Punkte','RP Robert Parker / Wine Advocate, JS James Suckling, WS Wine Spectator, V Vinous, Dec Decanter, FS Falstaff, WE Wine Enthusiast, TA Tim Atkin, ALC À la Carte, Guía Gourmets, Proensa'],['20 Punkte','JR Jancis Robinson, GM Gault&Millau'],['Andere Skalen','GR Gambero Rosso (1 bis 3 Gläser), Vinaria (Sterne)'],['Medaillen','AWC AWC Vienna, BWT Berliner Wein Trophy, MV Mundus Vini'],['Community','CT CellarTracker (Durchschnitt der Nutzer)'],['Spanne','z. B. RP:91-93 = Fassprobe (En primeur), Endnote folgt nach der Abfüllung']];
+function ringHint(ring,ende){if(ende==null)return null;if(!ring){if(ende<YEAR)return ['Rosa','Fenster seit '+ende+' vorbei'];if(ende===YEAR)return ['Rosa','Trinkende '+ende];if(ende===YEAR+1)return ['Grün','Trinkende '+ende];return null}if(ring==='Grün'&&ende<=YEAR)return ['Rosa','Trinkende '+ende];if(ring==='Rosa'&&ende>YEAR+1)return ['','Rosa, obwohl das Fenster bis '+ende+' reicht'];return null}
 function dqDef(k){return DQ.filter(function(d){return d[0]===k})[0]}
 function emptyF(){return {art:[],land:[],region:[],reb:[],jg:[]}}
 function passF(r,skip){for(var i=0;i<FK.length;i++){var k=FK[i];if(k===skip)continue;if(S.f[k].length&&!fvals(r,k).some(function(v){return S.f[k].indexOf(v)>=0}))return false}return true}
@@ -282,11 +285,11 @@ function viewKeller(){
   h+='<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#44534A" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Wein, Produzent, Traube oder ID" value="'+esc(S.q)+'" autocomplete="off"></label>';
   h+=chipsKeller();
   var nf=fcount()+(S.dq?1:0);
-  h+='<div class="fbar"><button class="pill'+(nf?' act':'')+'" data-act="fopen">Filter'+(nf?' · '+nf:'')+'</button>';
+  h+='<div class="fbar"><button class="pill'+(nf?' act':'')+'" data-act="fopen">Filter'+(nf?' · '+nf:'')+'</button><button class="pill" data-act="legend">Legende</button>';
   if(S.dq)h+='<button class="pill act" data-act="dqclr">'+esc(dqDef(S.dq)[1])+' ×</button>';
   FK.forEach(function(k){S.f[k].forEach(function(x){h+='<button class="pill act" data-act="fclr" data-k="'+k+'" data-v="'+esc(x)+'">'+(k==='land'?flag(x)+' ':'')+esc(x)+' ×</button>'})});
   h+='</div>';
-  h+='<div class="subbar"><span>Balken: Trinkfenster '+AX0+' bis '+AX1+'. Linie: heute</span><button class="pill" data-act="sort">'+SORTS[S.sort][1]+'</button></div>';
+  h+='<div class="subbar"><span>Balken: Trinkfenster '+AX0+' bis '+AX1+'. Linie: heute</span><button class="pill" data-act="sort">Sortiert: '+SORTS[S.sort][1]+' ▾</button></div>';
   h+='<div style="margin-top:8px">';
   if(!gs.length)h+='<div class="empty">Keine Treffer.</div>';
   gs.forEach(function(g){
@@ -349,14 +352,18 @@ function dbars(title,key,rows,metric,lab,sortYear,lim){
 function viewDash(){
   var rows=kellerRows().filter(function(r){return !isLief(r)});
   var wert=0,ek=0,ekn=0,wk=0;
-  rows.forEach(function(r){var w=num(r.aktueller_wert)||0;wert+=w;var e=num(r.einkaufspreis);if(e!=null){ek+=e;wk+=w;ekn++}});
+  rows.forEach(function(r){var w=num(r.aktueller_wert)||0;wert+=w;var e=num(r.einkaufspreis);if(e!=null&&e>0){ek+=e;wk+=w;ekn++}});
   var prod={};rows.forEach(function(r){prod[r.produzent]=1});
   var diff=wk-ek;
   var met=S.dm;
   var h='<div class="head"><h1>Übersicht</h1><div class="stat"><small>ohne Lieferung</small><br><button class="pill" data-act="dmode">'+(met==='n'?'Flaschen':'Wert')+'</button></div></div>';
   h+='<div class="kpis"><div class="kpi"><small>Flaschen</small><b>'+rows.length+'</b></div><div class="kpi"><small>Wert</small><b>'+eur(wert)+'</b></div>'+
-     '<div class="kpi"><small>Einkauf ('+ekn+' Fl.)</small><b>'+eur(ek)+'</b></div><div class="kpi"><small>Wert minus Einkauf</small><b>'+(diff>=0?'+':'−')+eur(Math.abs(diff))+'</b></div></div>';
+     '<div class="kpi"><small>Einkauf ('+ekn+' Fl., ohne Geschenke)</small><b>'+eur(ek)+'</b></div><div class="kpi"><small>Wert minus Einkauf</small><b>'+(diff>=0?'+':'−')+eur(Math.abs(diff))+'</b></div></div>';
   h+='<div class="sub" style="margin-top:8px;font-size:12px;color:var(--muted)">'+Object.keys(prod).length+' Produzenten, '+groups(function(r){return rows.indexOf(r)>=0}).length+' Weine. Balken antippen: Keller mit diesem Filter.</div>';
+  var bsum=0,bn=0,bohne=0;S.rows.forEach(function(r){var e=num(r.einkaufspreis);if(!r.kaufdatum){bohne++;return}if(year(r.kaufdatum)===YEAR&&e!=null&&e>0){bsum+=e;bn++}});
+  var bp=Math.min(100,bsum/BUDGET_MAX*100),bc=bsum>BUDGET_MAX?'var(--err)':bsum>BUDGET?'#C98A3A':'#2B7F47';
+  h+='<div class="dsec">Budget '+YEAR+'</div><div class="db" style="cursor:default"><span class="l">'+eur(bsum)+' von '+eur(BUDGET)+'</span><span class="t"><i style="width:'+bp+'%;background:'+bc+'"></i></span><span class="v">'+Math.round(bsum/BUDGET*100)+' %</span></div>';
+  h+='<div class="sub" style="margin-top:4px;font-size:12px;color:var(--muted)">Höchstens '+eur(BUDGET_MAX)+'. '+bn+' Flaschen mit Kaufdatum '+YEAR+' (Geschenke nicht gezählt).'+(bohne?' '+bohne+' Flaschen ohne Kaufdatum zählen nicht.':'')+'</div>';
   h+=dbars('Weinart','art',rows,met,function(a){return '<span class="sq" style="background:'+(ARTC[a]||'#999')+'"></span> '});
   h+=dbars('Land','land',rows,met,function(a){return flag(a)+' '});
   h+=dbars('Region','region',rows,met);
@@ -423,7 +430,7 @@ function viewGetrunken(){
   if(!rows.length)h+='<div class="empty">Keine Einträge.</div>';
   rows.forEach(function(r){
     var pts=r.eigene_bewertung!=null?r.eigene_bewertung:null;
-    h+='<div class="drow"><div class="t1"><div style="min-width:0"><div class="prod">'+esc(r.produzent)+'</div><div class="name" style="white-space:normal">'+esc((r.weinname||'')+(r.jahrgang?' '+r.jahrgang:''))+'</div></div><div class="num" style="flex:none">'+(pts!=null?'<span class="pts">'+pts+'</span><br>':'')+'<span>'+(r.getrunken_am?esc(fmtDate(r.getrunken_am)):(arch?'früher':'ohne Datum'))+'</span></div></div>'+(r.genuss_notiz?'<div class="note">'+esc(r.genuss_notiz)+'</div>':'')+'<div class="prod" style="margin-top:3px;display:flex;justify-content:space-between;align-items:center"><span>ID '+r.id+'</span>'+(arch?'':'<button class="pill" data-act="undo" data-id="'+r.id+'">Rückgängig</button>')+'</div></div>';
+    h+='<div class="drow"><div class="t1"><div style="min-width:0"><div class="prod">'+esc(r.produzent)+'</div><div class="name" style="white-space:normal">'+esc((r.weinname||'')+(r.jahrgang?' '+r.jahrgang:''))+'</div></div><div class="num" style="flex:none">'+(pts!=null?'<span class="pts">'+pts+'</span><br>':'')+'<span>'+(r.getrunken_am?esc(fmtDate(r.getrunken_am)):(arch?'früher':'ohne Datum'))+'</span></div></div>'+(r.genuss_notiz?'<div class="note">'+esc(r.genuss_notiz)+'</div>':'')+'<div class="prod" style="margin-top:3px;display:flex;justify-content:space-between;align-items:center"><span>ID '+r.id+'</span><span><button class="pill" data-act="genuss" data-id="'+r.id+'">Bearbeiten</button>'+(arch?'':' <button class="pill" data-act="undo" data-id="'+r.id+'">Rückgängig</button>')+'</span></div></div>';
   });
   h+='</div>';
   return h;
@@ -445,6 +452,9 @@ function viewDetail(){
   h+='<div class="prod" style="margin-top:14px;font-size:14px">'+esc(p.produzent)+'</div><h2 class="d-h1">'+esc(g.title)+'</h2>';
   h+='<div style="margin-top:18px">'+barHtml(sg,true)+'</div>';
   h+='<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--muted)"><span>'+esc(sg.ring||'kein Ring')+', '+esc(windowTxt(sg))+'</span><span style="font-weight:600;color:var(--ink)">'+(sg.ende!=null?(sg.ende<YEAR?'vorbei':'bis '+sg.ende+(sg.open?'+':'')):'')+'</span></div>';
+  var rh=ringHint(sg.ring,sg.ende);
+  if(rh)h+='<div style="margin-top:8px;font-size:13px;color:var(--warn)">Hinweis: '+esc(rh[1])+(rh[0]?'. Vorschlag Ring '+esc(rh[0])+'.':'.')+'</div>';
+  h+='<div style="margin-top:10px"><button class="pill" data-act="sheet" data-v="edit"'+(rh&&rh[0]?' data-ring="'+rh[0]+'"':'')+'>Ring, Trinkfenster, Notiz bearbeiten</button></div>';
   if(g.n>1)h+='<div style="margin-top:6px;font-size:12px;color:var(--muted)">Angaben für Flasche ID '+sel.id+' ('+esc(sel.position||'–')+')'+(diff.length?'. Flaschen unterscheiden sich bei '+esc(diff.join(', ')):'')+'</div>';
   var kv=[];
   function add(k,v){if(v!=null&&String(v).trim()!=='')kv.push([k,v])}
@@ -452,6 +462,7 @@ function viewDetail(){
   kv.push(['Säure',p.saeure!=null?String(p.saeure).replace('.',',')+' g/l':'–']);
   add('Ausbau',p.ausbau);add('Dekantieren',p.dekantierzeit);add('Flaschengröße',p.flaschengroesse);add('Bewertungen',p.ratings?String(p.ratings).replace(/\|/g,' · '):'');
   var ek=num(p.einkaufspreis),wt=num(p.aktueller_wert);
+  if(p.kaufdatum||p.haendler)add('Gekauft',(p.kaufdatum?fmtDate(p.kaufdatum):'')+(p.kaufdatum&&p.haendler?', ':'')+(p.haendler||''));
   kv.push(['Einkauf',ek!=null?eur2(ek)+' je Flasche':'–']);
   var wtxt=wt!=null?eur2(wt)+' je Flasche':'–';
   if(p.wert_geprueft_am)wtxt+='<br><span style="font-weight:400;color:var(--muted);font-size:13px">geprüft '+esc(fmtDate(p.wert_geprueft_am))+(p.wert_quelle?', '+esc(p.wert_quelle):'')+'</span>';
@@ -478,6 +489,23 @@ function selRow(){return S.rows.filter(function(r){return r.id===S.sel})[0]}
 
 function sheetHtml(){
   var sh=S.sheet;if(!sh)return '';
+  if(sh.type==='sort'){
+    return '<div class="ov"><div class="sheet"><h2>Sortieren</h2><div class="quick" style="margin-top:14px">'+SORTS.map(function(x,i){return '<button type="button" data-act="setsort" data-v="'+i+'" class="'+(S.sort===i?'on':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div><div class="btns" style="grid-template-columns:1fr"><button type="button" class="btn" data-act="closesheet">Schließen</button></div></div></div>';
+  }
+  if(sh.type==='legend'){
+    var lh='<div class="ov"><div class="sheet"><h2>Legende</h2><div class="fsec">Ringe</div>';
+    [['Rosa','im laufenden Jahr trinken (auch überfällige Weine)'],['Grün','bis spätestens nächstes Jahr trinken'],['Blau','Highlight, Grund steht in der Notiz'],['kein Ring','normaler Lagerwein (die Mehrheit)']].forEach(function(x){lh+='<div class="kv"><div><span class="sq" style="background:'+(RC[x[0]]||'#7A857E')+'"></span> '+x[0]+'</div><div style="font-weight:400">'+x[1]+'</div></div>'});
+    lh+='<div class="fsec">Balken</div><p class="info">Trinkfenster von '+AX0+' bis '+AX1+', senkrechte Linie = heute. Schraffiert = Fenster vorbei.</p><div class="fsec">Bewertungen</div>';
+    LEG.forEach(function(x){lh+='<div class="kv"><div>'+esc(x[0])+'</div><div style="font-weight:400">'+esc(x[1])+'</div></div>'});
+    return lh+'<div class="btns" style="grid-template-columns:1fr"><button type="button" class="btn" data-act="closesheet">Schließen</button></div></div></div>';
+  }
+  if(sh.type==='genuss'){
+    var gr=S.rows.filter(function(x){return x.id===sh.id})[0];if(!gr)return '';
+    return '<div class="ov"><form class="sheet" data-form="genuss" autocomplete="off"><h2>Getrunken bearbeiten</h2><div class="sub">'+esc((gr.weinname||'')+(gr.jahrgang?' '+gr.jahrgang:''))+', ID '+gr.id+'</div>'+
+      '<div class="two"><label>Datum<input id="f-date" type="date" value="'+esc(gr.getrunken_am||'')+'"></label><label>Punkte (0 bis 100)<input id="f-pts" type="number" inputmode="numeric" min="0" max="100" value="'+(gr.eigene_bewertung!=null?gr.eigene_bewertung:'')+'"></label></div>'+
+      '<label>Notiz<textarea id="f-note" rows="3">'+esc(gr.genuss_notiz||'')+'</textarea></label><p class="info">Nur Datum, Punkte und Notiz von ID '+gr.id+' werden geändert.</p>'+
+      '<div class="err" id="f-err" style="display:none"></div><div class="btns"><button type="button" class="btn" data-act="closesheet">Abbrechen</button><button type="submit" class="btn pri" id="f-ok">Speichern</button></div></form></div>';
+  }
   if(sh.type==='undo'){
     var u=S.rows.filter(function(x){return x.id===sh.id})[0];if(!u)return '';
     return '<div class="ov"><form class="sheet" data-form="undo" autocomplete="off"><h2>Austrinken rückgängig</h2><div class="sub">'+esc((u.weinname||'')+(u.jahrgang?' '+u.jahrgang:''))+', ID '+u.id+', getrunken '+esc(fmtDate(u.getrunken_am)||'ohne Datum')+'</div><label>Neue Position<input id="f-pos" type="text" value="" placeholder="z. B. B4 oder Vor Regal" autocapitalize="characters"></label><div class="quick">'+SPECIAL.map(function(x){return '<button type="button" data-act="quickpos" data-v="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div><p class="info">Datum, Punkte und Notiz dieser Flasche werden gelöscht. Der Ring wird nicht wiederhergestellt (bei Bedarf in der Datenbank setzen). Nur ID '+u.id+' ändert sich.</p><div class="err" id="f-err" style="display:none"></div><div class="btns"><button type="button" class="btn" data-act="closesheet">Abbrechen</button><button type="submit" class="btn pri" id="f-ok">Zurücklegen</button></div></form></div>';
@@ -490,6 +518,15 @@ function sheetHtml(){
     h+='<label>Neue Position<input id="f-pos" type="text" value="" placeholder="z. B. B4 oder Vor Regal" autocapitalize="characters"></label>';
     h+='<div class="quick">'+SPECIAL.map(function(x){return '<button type="button" data-act="quickpos" data-v="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div>';
     h+='<p class="info">Erlaubt: A1 bis L7, Vor Regal, Linkes Regal, Rosaregal, OWC, LIEFERUNG. Nur diese Flasche (ID '+r.id+') wird geändert.</p>';
+  }else if(sh.type==='edit'){
+    var cr=sh.ring!=null?sh.ring:ringOf(r);
+    h+='<h2>Bearbeiten</h2><div class="sub">'+esc(g.title)+', ID '+r.id+', '+esc(r.position||'–')+'</div>';
+    h+='<label>Ring</label><input id="f-ring" type="hidden" value="'+esc(cr)+'"><div class="quick">'+[['Rosa','Rosa'],['Grün','Grün'],['Blau','Blau'],['','kein Ring']].map(function(x){return '<button type="button" data-act="ringpick" data-v="'+x[0]+'" class="'+(cr===x[0]?'on':'')+'">'+(x[0]?'<span class="sq" style="background:'+RC[x[0]]+'"></span> ':'')+x[1]+'</button>'}).join('')+'</div>';
+    if(sh.ring!=null&&sh.ring!==ringOf(r))h+='<p class="info">Vorschlag übernommen: '+esc(sh.ring)+'. Erst mit Speichern wirksam.</p>';
+    h+='<div class="two" style="grid-template-columns:1fr 1fr"><label>Trinkreife von<input id="f-von" type="text" inputmode="numeric" value="'+esc(r.trinkreife_start||'')+'" placeholder="z. B. 2026"></label><label>bis<input id="f-bis" type="text" value="'+esc(r.trinkreife_ende||'')+'" placeholder="z. B. 2035 oder 2035+"></label></div>';
+    h+='<label>Notiz<textarea id="f-notiz" rows="4">'+esc(r.notiz||'')+'</textarea></label>';
+    if(g.n>1)h+='<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px"><input id="f-all" type="checkbox" style="width:22px;height:22px;margin:0;flex:none"> Ring und Trinkfenster auch für die anderen '+(g.n-1)+' Flaschen dieses Weins</label>';
+    h+='<p class="info">Die Notiz gilt nur für ID '+r.id+'. Bei Blau muss die Notiz „Grund Blau: …“ enthalten.</p>';
   }else if(sh.type==='drink'){
     var today=new Date();today=today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
     h+='<h2>Flasche austrinken</h2><div class="sub">'+esc(g.title)+', ID '+r.id+', Position '+esc(r.position||'–')+'</div>';
@@ -599,6 +636,34 @@ function submitSheet(type){
     });
   }
   var b=$('#f-ok');b.disabled=true;b.textContent='Speichert …';
+  if(type==='genuss'){
+    var gid=S.sheet.id,gd0=$('#f-date').value,gp=$('#f-pts').value.trim(),gn=$('#f-note').value.trim(),gpv=null;
+    if(gp!==''){gpv=parseInt(gp,10);if(!(gpv>=0&&gpv<=100))return showErr('Punkte müssen zwischen 0 und 100 liegen.')}
+    return sb.from('weine').update({getrunken_am:gd0||null,eigene_bewertung:gpv,genuss_notiz:gn||null}).eq('id',gid).select().single().then(function(res){
+      if(res.error)return showErr('Fehler: '+res.error.message);
+      patchLocal(res.data);S.sheet=null;toast('Gespeichert: ID '+gid);
+    });
+  }
+  if(type==='edit'){
+    var ring=$('#f-ring').value,von=$('#f-von').value.trim(),bis=$('#f-bis').value.trim(),nz=$('#f-notiz').value.trim(),all=$('#f-all')&&$('#f-all').checked;
+    if(von&&!/^\d{4}$/.test(von))return showErr('Trinkreife von: vierstellige Jahreszahl, z. B. 2026.');
+    if(bis&&!/^\d{4}\+?$/.test(bis))return showErr('Trinkreife bis: Jahreszahl, z. B. 2035 oder 2035+.');
+    if(von&&bis&&parseInt(von,10)>parseInt(bis,10))return showErr('Beginn liegt nach dem Ende.');
+    if(ring==='Blau'&&!/Grund Blau:/i.test(nz))return showErr('Bei Blau muss die Notiz „Grund Blau: …“ enthalten.');
+    var u1={ring:ring||null,trinkreife_start:von||null,trinkreife_ende:bis||null};
+    var others=all?g.rows.filter(function(x){return x.id!==r.id}).map(function(x){return x.id}):[];
+    if(ring==='Blau'&&others.length&&g.rows.some(function(x){return x.id!==r.id&&!/Grund Blau:/i.test(x.notiz||'')}))return showErr('Blau für alle Flaschen: Jede Flasche braucht „Grund Blau: …“ in ihrer Notiz. Bitte einzeln bearbeiten.');
+    var rid=r.id;
+    return sb.from('weine').update(Object.assign({notiz:nz||null},u1)).eq('id',rid).select().single().then(function(res){
+      if(res.error)return showErr('Fehler: '+res.error.message);
+      patchLocal(res.data);
+      if(!others.length){S.sheet=null;toast('Gespeichert: ID '+rid);return}
+      return sb.from('weine').update(u1).in('id',others).select().then(function(r2){
+        if(r2.error)return showErr('ID '+rid+' gespeichert, die anderen Flaschen nicht: '+r2.error.message);
+        (r2.data||[]).forEach(patchLocal);S.sheet=null;toast('Gespeichert: '+(others.length+1)+' Flaschen');
+      });
+    });
+  }
   if(type==='pos'){
     var v=$('#f-pos').value.trim();
     var sp=SPECIAL.filter(function(x){return x.toLowerCase()===v.toLowerCase()})[0];
@@ -630,17 +695,18 @@ function submitSheet(type){
     if(!(w>=0)||!isFinite(w))return showErr('Bitte einen gültigen Wert eingeben, z. B. 156,50.');
     if(!gd)return showErr('Bitte ein Prüfdatum angeben.');
     if(!qu)return showErr('Bitte eine Quelle angeben.');
-    var jobs=g.rows.map(function(x){
-      var ek=num(x.einkaufspreis);
+    var byEk={};g.rows.forEach(function(x){var k=String(num(x.einkaufspreis));(byEk[k]=byEk[k]||[]).push(x)});
+    var jobs=Object.keys(byEk).map(function(k){
+      var xs=byEk[k],ek=num(xs[0].einkaufspreis);
       var u={aktueller_wert:w,wert_geprueft_am:gd,wert_quelle:qu};
       if(ek!=null){u.wertsteigerung_absolut=Math.round((w-ek)*100)/100;u.wertsteigerung_prozent=ek>0?Math.round((w-ek)/ek*10000)/100:null}
-      return sb.from('weine').update(u).eq('id',x.id).select().single();
+      return sb.from('weine').update(u).in('id',xs.map(function(x){return x.id})).select();
     });
     return Promise.all(jobs).then(function(rs){
       var bad=rs.filter(function(x){return x.error})[0];
-      rs.forEach(function(x){if(!x.error)patchLocal(x.data)});
+      var cnt=0;rs.forEach(function(x){if(!x.error)(x.data||[]).forEach(function(d){patchLocal(d);cnt++})});
       if(bad)return showErr('Fehler: '+bad.error.message);
-      S.sheet=null;toast('Wert gespeichert: '+eur2(w)+' ('+rs.length+' Flaschen)');
+      S.sheet=null;toast('Wert gespeichert: '+eur2(w)+' ('+cnt+' Flaschen)');
     });
   }
 }
@@ -682,11 +748,15 @@ document.addEventListener('click',function(ev){
   else if(a==='fset'){var k=t.getAttribute('data-k'),i=S.f[k].indexOf(v);if(i>=0)S.f[k].splice(i,1);else S.f[k].push(v);if(k==='land')fclean();render()}
   else if(a==='fclr'){var k2=t.getAttribute('data-k'),i2=S.f[k2].indexOf(v);if(i2>=0)S.f[k2].splice(i2,1);if(k2==='land')fclean();render()}
   else if(a==='freset'){S.f=emptyF();S.dq='';render()}
-  else if(a==='sort'){S.sort=(S.sort+1)%SORTS.length;render()}
+  else if(a==='sort'){S.sheet={type:'sort'};render()}
+  else if(a==='setsort'){S.sort=parseInt(v,10)||0;S.sheet=null;render()}
+  else if(a==='legend'){S.sheet={type:'legend'};render()}
+  else if(a==='genuss'){S.sheet={type:'genuss',id:parseInt(t.getAttribute('data-id'),10)};render()}
+  else if(a==='ringpick'){var fr=$('#f-ring');if(fr)fr.value=v;t.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===t)})}
   else if(a==='open'){S.detail=t.getAttribute('data-k');S.sel=null;render()}
   else if(a==='back'){S.detail=null;S.sel=null;render()}
   else if(a==='sel'){S.sel=parseInt(t.getAttribute('data-id'),10);render()}
-  else if(a==='sheet'){S.sheet={type:v};render();var f=$('#f-pos')||$('#f-pts')||$('#f-wert');if(f)f.focus()}
+  else if(a==='sheet'){S.sheet={type:v};if(t.hasAttribute('data-ring'))S.sheet.ring=t.getAttribute('data-ring');render();if(v==='edit')return;var f=$('#f-pos')||$('#f-pts')||$('#f-wert');if(f)f.focus()}
   else if(a==='closesheet'){S.sheet=null;render()}
   else if(a==='quickpos'){var i=$('#f-pos');if(i)i.value=v}
   else if(a==='logout'){sb.auth.signOut().then(function(){S.session=null;needLogin=true;render()})}
