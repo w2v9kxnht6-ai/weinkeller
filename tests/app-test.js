@@ -19,15 +19,20 @@ let fails=0;function ok(c,m){console.log((c?'OK   ':'FAIL ')+m);if(!c)fails++}
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
   const sess={access_token:'x',refresh_token:'y',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:{id:'u',email:'t@example.org',aud:'authenticated'}};
   await p.addInitScript(s=>localStorage.setItem('sb-cdxmdavnspgczenhgjmk-auth-token',s),JSON.stringify(sess));
-  await p.route('**/*',async r=>{const u=new URL(r.request().url()),m=r.request().method();
+  const T={weine:rows,anlaesse:[],anlass_flaschen:[]};let nid={anlaesse:1,anlass_flaschen:1};const uploads={};
+  const pick=(tab,u)=>{const f=u.searchParams.get('id');if(!f)return T[tab];const ids=f.startsWith('eq.')?[+f.slice(3)]:f.slice(4,-1).split(',').map(Number);return T[tab].filter(r=>ids.includes(r.id))};
+  await ctx.route('**/*',async r=>{const req=r.request(),u=new URL(req.url()),m=req.method();
     if(u.protocol==='file:')return r.continue();
-    if(!u.pathname.includes('/rest/v1/weine'))return r.abort();
-    if(m==='GET')return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(rows)});
-    if(m==='PATCH'){const f=u.searchParams.get('id');let ids=[];
-      if(f.startsWith('eq.'))ids=[+f.slice(3)];else ids=f.slice(4,-1).split(',').map(Number);
-      const body=JSON.parse(r.request().postData());const out=ids.map(i=>Object.assign(byId(i),body));
-      const single=(r.request().headers()['accept']||'').includes('vnd.pgrst.object');
-      return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(single?out[0]:out)})}
+    const single=(req.headers()['accept']||'').includes('vnd.pgrst.object');
+    const send=(d,st)=>r.fulfill({status:st||200,contentType:'application/json',body:JSON.stringify(d)});
+    if(u.pathname.startsWith('/storage/v1/object/sign/')){const path=decodeURIComponent(u.pathname.replace('/storage/v1/object/sign/',''));return send({signedURL:'/object/sign/'+path+'?token=t'})}
+    if(u.pathname.startsWith('/storage/v1/object/')&&m==='POST'||m==='PUT'&&u.pathname.startsWith('/storage/v1/object/')){const path=decodeURIComponent(u.pathname.replace('/storage/v1/object/',''));uploads[path]=req.postDataBuffer()?req.postDataBuffer().toString('utf8'):'';return send({Key:path,Id:'x'})}
+    if(u.pathname.startsWith('/storage/v1/'))return r.fulfill({status:200,contentType:'text/calendar',body:'BEGIN:VCALENDAR'});
+    const mt=u.pathname.match(/\/rest\/v1\/(\w+)/);if(!mt||!T[mt[1]])return r.abort();const tab=mt[1];
+    if(m==='GET')return send(T[tab]);
+    if(m==='POST'){let b=JSON.parse(req.postData());const arr=Array.isArray(b)?b:[b];const out=arr.map(o=>{const row=Object.assign({id:nid[tab]++},tab==='anlaesse'?{status:'geplant',zeitplan_anpassung:{},weinkarte_pfad:null,kuehlschrank_temp:6,fahrer:0}:{reihenfolge:0,rolle:'normal',ergebnis:null,favorit:false,gang:null,servier_temp:null},o);T[tab].push(row);return row});return send(single?out[0]:out,201)}
+    if(m==='PATCH'){const body=JSON.parse(req.postData());const out=pick(tab,u).map(x=>Object.assign(x,body));return send(single?out[0]:out)}
+    if(m==='DELETE'){const del=pick(tab,u);T[tab]=T[tab].filter(x=>!del.includes(x));if(tab==='anlaesse')T.anlass_flaschen=T.anlass_flaschen.filter(x=>!del.some(d=>d.id===x.anlass_id));return r.fulfill({status:204,body:''})}
     return r.abort()});
   await p.goto(FILE);await p.waitForSelector('.row');
   // Legende und Sortierung
@@ -64,6 +69,52 @@ let fails=0;function ok(c,m){console.log((c?'OK   ':'FAIL ')+m);if(!c)fails++}
   ok(t.includes('Budget '+Y),'Budget sichtbar');
   ok(t.includes('ohne Geschenke'),'Einkauf ohne Geschenke');
   ok(/60 € von 1\s?\.?500 €/.test(t),'Budget-Summe (2×10 + 2×20 = 60 €)');
+  // ---------- Anlässe (v2.10) ----------
+  const tm=new Date();tm.setDate(tm.getDate()+1);const TM=tm.getFullYear()+'-'+String(tm.getMonth()+1).padStart(2,'0')+'-'+String(tm.getDate()).padStart(2,'0');
+  await p.click('[data-act=annew]');
+  await p.fill('#f-titel','Testprobe');await p.fill('#f-datum',TM);await p.fill('#f-zs','18:30');await p.fill('#f-zh','20:00');await p.fill('#f-pers','5');await p.fill('#f-fahr','2');await p.fill('#f-speise','Rind');
+  await p.click('#f-ok');await p.waitForTimeout(300);
+  ok(T.anlaesse.length===1&&T.anlaesse[0].personen===5&&T.anlaesse[0].zeit_start==='18:30','Anlass angelegt');
+  ok(await p.isVisible('#anv h2:has-text("Testprobe")'),'Anlass-Ansicht geöffnet');
+  await p.click('[data-act=anadd]');await p.fill('#anq','Testgut A');await p.waitForTimeout(100);
+  await p.click('[data-act=anaddpick]');await p.waitForTimeout(300);
+  ok(T.anlass_flaschen.length===1&&T.anlass_flaschen[0].wein_id===1&&T.anlass_flaschen[0].gang==='Hauptgang','Erreichbarste Flasche (A1, ID 1) als Hauptgang');
+  await p.fill('#anq','Testgut B');await p.waitForTimeout(100);await p.click('[data-act=anaddpick]');await p.waitForTimeout(300);
+  ok(T.anlass_flaschen.length===2&&T.anlass_flaschen[1].wein_id===4,'Weißwein hinzugefügt (ID 4)');
+  await p.click('[data-act=closesheet]');
+  ok(await p.isVisible('text=Weiß oder Rosé nach Rot'),'Warnung Reihenfolge');
+  ok(await p.isVisible('text=Highlight (Blau)'),'Warnung Blau');
+  ok(await p.isVisible('text=Menge: passt'),'Mengenrechner');
+  await p.click('[data-act=anmv][data-id="2"][data-v="-1"]');await p.waitForTimeout(300);
+  ok(T.anlass_flaschen.find(f=>f.id===2).reihenfolge===1&&T.anlass_flaschen.find(f=>f.id===1).reihenfolge===2,'Reihenfolge gespeichert');
+  ok(!(await p.isVisible('text=Weiß oder Rosé nach Rot')),'Warnung nach Umsortieren weg');
+  const plan=await p.textContent('#anv');
+  ok(plan.includes('Weißwein 2024 in den Kühlschrank')&&plan.includes('15:4'),'Zeitplan: Weißwein in den Kühlschrank am Nachmittag');
+  ok(plan.includes('Rotwein Reserve 2020 in den Kühlschrank'),'Zeitplan: Rotwein kurz kühlen');
+  await p.click('[data-act=anstep]:has-text("Weißwein 2024 in den Kühlschrank")');await p.fill('#f-time','15:00');await p.click('#f-ok');await p.waitForTimeout(300);
+  ok(Object.values(T.anlaesse[0].zeitplan_anpassung).includes('15:00')&&(await p.isVisible('text=Zeit angepasst')),'Schritt verschoben');
+  const pop=ctx.waitForEvent('page');await p.click('[data-act=anics]');const pg=await pop;await p.waitForTimeout(500);
+  const ics=uploads['weinkarten/kalender/anlass-1.ics']||'';
+  ok(ics.includes('BEGIN:VEVENT')&&ics.includes('TRIGGER:PT0M')&&ics.includes('DTSTART:'+TM.replace(/-/g,'')+'T150000'),'Kalenderdatei mit Alarm und angepasster Zeit');
+  ok(pg.url().includes('/object/sign/weinkarten/kalender/anlass-1.ics'),'Kalender über signierte Adresse geöffnet');await pg.close();
+  await p.click('[data-act=anback]');await p.click('[data-act=tab][data-v=keller]');
+  ok(await p.isVisible('.banner:has-text("Testprobe")'),'Banner im Keller');
+  await p.click('[data-act=filter][data-v=res]');
+  ok((await p.locator('.row').count())===2&&(await p.isVisible('.tag:has-text("1 von 3")')),'Filter Reserviert und Etikett 1 von 3');
+  await p.click('[data-act=filter][data-v=alle]');
+  await p.click('.row:has-text("Testgut C")');await p.click('[data-act=reserve]');await p.check('#f-res');await p.click('#f-ok');await p.waitForTimeout(300);
+  ok(T.anlass_flaschen.some(f=>f.wein_id===6&&f.rolle==='reserve'),'Reserve aus dem Wein-Detail');
+  await p.click('[data-act=back]');await p.click('.banner');
+  ok(await p.isVisible('text=Reserve bereithalten'),'Reserve im Zeitplan');
+  await p.click('[data-act=anclose]');
+  await p.click('[data-act=seg][data-id="1"][data-v=zurueck]');
+  await p.fill('#pts-2','90');await p.fill('#note-2','frisch');await p.click('#cx-2 [data-act=fav]');
+  await p.click('#f-ok');await p.waitForTimeout(500);
+  ok(byId(4).position==='GETRUNKEN'&&byId(4).eigene_bewertung===90&&byId(4).getrunken_am===TM&&byId(4).ring===null,'Abschluss: getrunken mit Punkten und Anlassdatum');
+  ok(byId(1).position==='A1'&&byId(6).position==='B2','Abschluss: zurück und Reserve bleiben liegen');
+  ok(T.anlaesse[0].status==='abgeschlossen'&&T.anlass_flaschen.find(f=>f.id===2).favorit===true,'Anlass abgeschlossen, Favorit gespeichert');
+  await p.click('[data-act=anback]');await p.click('[data-act=tab][data-v=getrunken]');
+  ok(await p.isVisible('text=🏆 Favorit'),'Getrunken zeigt Anlass und Favorit');
     ok(errs.length===0,'keine JavaScript-Fehler '+errs.join(' | '));
   await b.close();console.log(fails?fails+' Fehler':'Alle Tests bestanden');process.exit(fails?1:0);
 })();
