@@ -93,7 +93,7 @@ let fails=0;function ok(c,m){console.log((c?'OK   ':'FAIL ')+m);if(!c)fails++}
   ok(plan.includes('Rotwein Reserve 2020 in den Kühlschrank'),'Zeitplan: Rotwein kurz kühlen');
   await p.click('[data-act=anstep]:has-text("Weißwein 2024 in den Kühlschrank")');await p.fill('#f-time','15:00');await p.click('#f-ok');await p.waitForTimeout(300);
   ok(Object.values(T.anlaesse[0].zeitplan_anpassung).includes('15:00')&&(await p.isVisible('text=Zeit angepasst')),'Schritt verschoben');
-  const pop=ctx.waitForEvent('page');await p.click('[data-act=anics]');const pg=await pop;await p.waitForTimeout(500);
+  await p.click('[data-act=anics]');await p.waitForSelector('a.btn:has-text("In den Kalender")');const pop=ctx.waitForEvent('page');await p.click('a.btn:has-text("In den Kalender")');const pg=await pop;await p.waitForTimeout(300);
   const ics=uploads['weinkarten/kalender/anlass-1.ics']||'';
   ok(ics.includes('BEGIN:VEVENT')&&ics.includes('TRIGGER:PT0M')&&ics.includes('DTSTART:'+TM.replace(/-/g,'')+'T150000'),'Kalenderdatei mit Alarm und angepasster Zeit');
   ok(pg.url().includes('/object/sign/weinkarten/kalender/anlass-1.ics'),'Kalender über signierte Adresse geöffnet');await pg.close();
