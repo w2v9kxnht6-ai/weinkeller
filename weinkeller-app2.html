@@ -184,7 +184,7 @@ h1{margin:0;font-weight:700;font-size:26px;line-height:1.1;letter-spacing:-.015e
 <script>
 (function(){
 'use strict';
-var VERSION='v2.10.1 · 20.12.2026';
+var VERSION='v2.10.2 · 20.12.2026';
 var BUDGET=1500,BUDGET_MAX=1800;
 var ALLOW_SKIP=false; /* entfernen, sobald die Policy auf Login umgestellt ist */
 var SUPA_URL='https://cdxmdavnspgczenhgjmk.supabase.co';
@@ -949,6 +949,9 @@ function anSheet(sh){
     h+='<div class="err" id="f-err" style="display:none"></div><div class="btns"><button type="button" class="btn" data-act="closesheet">Abbrechen</button><button type="submit" class="btn pri" id="f-ok">Abschließen</button></div></form></div>';
     return h;
   }
+  if(sh.type==='anlink'){
+    return '<div class="ov"><div class="sheet"><h2>'+esc(sh.title)+'</h2><p class="info">'+esc(sh.info||'')+'</p><a class="btn pri lbtn" style="text-decoration:none;margin-top:14px" href="'+esc(sh.url)+'" target="_blank" rel="noopener" data-act="closesheet">'+esc(sh.btn)+'</a><div class="btns" style="grid-template-columns:1fr"><button type="button" class="btn" data-act="closesheet">Schließen</button></div></div></div>';
+  }
   if(sh.type==='ankarte'){
     return '<div class="ov"><div class="sheet"><h2>Weinkarte anfragen</h2><p class="info">Text markieren, kopieren und im Chat einfügen.</p><textarea id="f-karte" rows="12" readonly style="display:block;width:100%;margin-top:8px;padding:10px;border:1px solid var(--field);border-radius:10px;font-size:14px">'+esc(karteText(a))+'</textarea><div class="btns" style="grid-template-columns:1fr"><button type="button" class="btn" data-act="closesheet">Schließen</button></div></div></div>';
   }
@@ -1048,18 +1051,18 @@ function anSubmit(type){
     }).then(function(res){patchAn(dbErr(res));S.sheet=null;toast('Abgeschlossen: '+jobs.length+' Flasche'+(jobs.length===1?'':'n')+' ausgetrunken')}).catch(function(e){showErr('Fehler: '+(e&&e.message||e)+'. Bitte „Neu laden“ und den Stand prüfen.')});
   }
 }
-function openUrlLater(){var w=null;try{w=window.open('','_blank')}catch(e){}return function(url){if(w&&!w.closed){w.location.href=url}else{location.href=url}}}
+function linkSheet(url,title,btn,info){S.sheet={type:'anlink',url:url,title:title,btn:btn,info:info};render()}
 function anIcs(a){
   var st=planSteps(a);if(!st||!st.length)return toast('Kein Zeitplan vorhanden');
-  var go=openUrlLater(),path='kalender/anlass-'+a.id+'.ics',blob=new Blob([icsText(a,st)],{type:'text/calendar'});
+  var path='kalender/anlass-'+a.id+'.ics',blob=new Blob([icsText(a,st)],{type:'text/calendar'});
+  toast('Kalenderdatei wird erstellt …');
   sb.storage.from('weinkarten').upload(path,blob,{upsert:true,contentType:'text/calendar'}).then(function(res){
     if(res.error)throw new Error(res.error.message);
-    return sb.storage.from('weinkarten').createSignedUrl(path,600);
-  }).then(function(res){if(res.error)throw new Error(res.error.message);go(res.data.signedUrl)}).catch(function(e){toast('Kalender fehlgeschlagen: '+(e&&e.message||e))});
+    return sb.storage.from('weinkarten').createSignedUrl(path,900);
+  }).then(function(res){if(res.error)throw new Error(res.error.message);linkSheet(res.data.signedUrl,'Kalender bereit','📅 In den Kalender',st.length+' Erinnerungen mit Alarm. Antippen, dann „Alle hinzufügen“. Falls nur eine leere Seite oder Text erscheint: unten auf das Kompass-Symbol tippen (in Safari öffnen). Der Link gilt 15 Minuten.')}).catch(function(e){toast('Kalender fehlgeschlagen: '+(e&&e.message||e))});
 }
 function anPdfOpen(a){
-  var go=openUrlLater();
-  sb.storage.from('weinkarten').createSignedUrl(a.weinkarte_pfad,3600).then(function(res){if(res.error)throw new Error(res.error.message);go(res.data.signedUrl)}).catch(function(e){toast('Öffnen fehlgeschlagen: '+(e&&e.message||e))});
+  sb.storage.from('weinkarten').createSignedUrl(a.weinkarte_pfad,3600).then(function(res){if(res.error)throw new Error(res.error.message);linkSheet(res.data.signedUrl,'Weinkarte','Weinkarte öffnen','Der Link gilt eine Stunde.')}).catch(function(e){toast('Öffnen fehlgeschlagen: '+(e&&e.message||e))});
 }
 function anPdfUpload(a,file){
   if(!file)return;
@@ -1142,7 +1145,7 @@ function csvExport(){
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
   toast('CSV erstellt: '+rows.length+' Zeilen');
 }
-function toast(t){S.toast=t;render();setTimeout(function(){S.toast='';render()},2600)}
+var toastT=null;function toast(t){S.toast=t;render();clearTimeout(toastT);toastT=setTimeout(function(){S.toast='';var e=$('.toast');if(e)e.remove()},2600)}
 function showErr(msg){var e=$('#f-err');if(e){e.textContent=msg;e.style.display='block'}var b=$('#f-ok');if(b){b.disabled=false;b.textContent='Speichern'}}
 
 function submitSheet(type){
