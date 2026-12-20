@@ -184,7 +184,7 @@ h1{margin:0;font-weight:700;font-size:26px;line-height:1.1;letter-spacing:-.015e
 <script>
 (function(){
 'use strict';
-var VERSION='v2.10.2 · 20.12.2026';
+var VERSION='v2.10.3 · 20.12.2026';
 var BUDGET=1500,BUDGET_MAX=1800;
 var ALLOW_SKIP=false; /* entfernen, sobald die Policy auf Login umgestellt ist */
 var SUPA_URL='https://cdxmdavnspgczenhgjmk.supabase.co';
@@ -749,9 +749,9 @@ function planSteps(a){
       if(Ta==null)steps.push({k:'k'+x.f.id,m:x.t-30,ic:'⚠️',w:shortN(r)+': Außentemperatur fehlt',d:'Im Anlass unter Bearbeiten eintragen'});
       else if(Ta>=tz)steps.push({k:'k'+x.f.id,m:x.t-30,ic:'⚠️',w:shortN(r)+': Kühlung zu warm',d:'Bei '+fmtT(Ta)+' werden '+fmtT(tz)+' nicht erreicht'});
       else{
-        var mins=Math.max(10,Math.round(TAU[cool]*Math.log((LAGER_T-Ta)/(tz-Ta))/5)*5);
-        steps.push({k:'k'+x.f.id,m:x.t-mins,ic:'❄️',w:shortN(r)+(cool==='Draußen'?' nach draußen':' in den Kühlschrank'),d:'Ziel '+fmtT(tz)+', ca. '+durTxt(mins)+' · '+pos});got=true;
-        if(cool==='Draußen')steps.push({k:'h'+x.f.id,m:x.t,ic:'🏠',w:shortN(r)+' hereinholen',d:Ta<=0?'Frost: Wein kann gefrieren und den Korken herausdrücken. Pünktlich holen!':'in den Kühler stellen'});
+        var mins=Math.round(TAU[cool]*Math.log((LAGER_T-Ta)/(tz-Ta))/5)*5;
+        if(mins>=15)steps.push({k:'k'+x.f.id,m:x.t-mins,ic:'❄️',w:shortN(r)+(cool==='Draußen'?' nach draußen':' in den Kühlschrank'),d:'Ziel '+fmtT(tz)+', ca. '+durTxt(mins)+' · '+pos});got=mins>=15;
+        if(cool==='Draußen'&&mins>=15)steps.push({k:'h'+x.f.id,m:x.t,ic:'🏠',w:shortN(r)+' hereinholen',d:Ta<=0?'Frost: Wein kann gefrieren und den Korken herausdrücken. Pünktlich holen!':'in den Kühler stellen'});
       }
     }
     var dmn=dekMin(r.dekantierzeit),age=r.jahrgang?ay-r.jahrgang:0,kost=age>=10?' · vorher kosten (Kork, Reife)':'';
