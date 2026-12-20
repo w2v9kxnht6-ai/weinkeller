@@ -184,7 +184,7 @@ h1{margin:0;font-weight:700;font-size:26px;line-height:1.1;letter-spacing:-.015e
 <script>
 (function(){
 'use strict';
-var VERSION='v2.10.0 · 20.12.2026';
+var VERSION='v2.10.1 · 20.12.2026';
 var BUDGET=1500,BUDGET_MAX=1800;
 var ALLOW_SKIP=false; /* entfernen, sobald die Policy auf Login umgestellt ist */
 var SUPA_URL='https://cdxmdavnspgczenhgjmk.supabase.co';
@@ -833,7 +833,7 @@ function viewAnlass(){
     var ow=orderWarn(norm);
     if(ow.length)h+='<div class="warn"><b>Reihenfolge:</b> '+ow.map(esc).join('; ')+'</div>';
   }
-  h+='<div class="sec">Weine in Servierfolge'+(open&&items.length>1?' (Pfeile zum Umsortieren, antippen zum Bearbeiten)':'')+'</div>';
+  h+='<div class="sec">Weine in Servierfolge'+(open?' (antippen: Wein-Infos, ✎: Gang, Temperatur, Reserve'+(items.length>1?', Pfeile: Reihenfolge':'')+')':'')+'</div>';
   if(!items.length)h+='<div class="empty" style="padding:18px 0">Noch keine Flaschen.</div>';
   var ni=0;
   items.forEach(function(x,i){
@@ -842,7 +842,7 @@ function viewAnlass(){
     var warn=open&&!drunk?wWarn(w,a):[];
     var res='';
     if(!open){res=r.ergebnis==='getrunken'?'getrunken'+(w.eigene_bewertung!=null?' · '+w.eigene_bewertung+' P.':''):r.ergebnis==='zurueck'?'zurück':'–';if(r.favorit)res+=' · 🏆'}
-    h+='<div class="ai"><div class="nr">'+nr+'</div><div style="min-width:0" data-act="anf" data-id="'+r.id+'"><div class="name" style="font-size:15px;white-space:normal"><b class="jg">'+esc(w.jahrgang||'NV')+'</b>'+esc(w.produzent)+'</div><div class="prod" style="white-space:normal">'+esc(w.weinname||'')+(w.region?' · '+esc(w.region):'')+'</div><div class="g">'+(resv?'<b>Reserve</b> · ':'')+esc(r.gang||'ohne Gang')+' · '+esc(r.servier_temp||defTemp(w))+' °C'+(w.dekantierzeit?' · dekantieren '+esc(w.dekantierzeit):'')+' · ID '+w.id+'</div>'+(res?'<div class="g" style="color:var(--ink);font-weight:600">'+esc(res)+'</div>':'')+(drunk&&open?'<div class="g" style="color:var(--warn)">schon ausgetrunken</div>':'')+(warn.length?'<div class="g" style="color:var(--warn)">⚠ '+warn.map(esc).join(' · ')+'</div>':'')+'</div><div class="num"><b>'+esc(drunk?'–':(w.position||'–'))+'</b><span>'+eur2(num(w.aktueller_wert))+'</span>'+(open&&items.length>1?'<div class="mv"><button data-act="anmv" data-id="'+r.id+'" data-v="-1" aria-label="nach oben"'+(i===0?' disabled':'')+'>▲</button><button data-act="anmv" data-id="'+r.id+'" data-v="1" aria-label="nach unten"'+(i===items.length-1?' disabled':'')+'>▼</button></div>':'')+'</div></div>';
+    h+='<div class="ai"><div class="nr">'+nr+'</div><div style="min-width:0" data-act="open" data-k="'+esc(keyOf(w))+'" data-sel="'+w.id+'"><div class="name" style="font-size:15px;white-space:normal"><b class="jg">'+esc(w.jahrgang||'NV')+'</b>'+esc(w.produzent)+'</div><div class="prod" style="white-space:normal">'+esc(w.weinname||'')+(w.region?' · '+esc(w.region):'')+'</div><div class="g">'+(resv?'<b>Reserve</b> · ':'')+esc(r.gang||'ohne Gang')+' · '+esc(r.servier_temp||defTemp(w))+' °C'+(w.dekantierzeit?' · dekantieren '+esc(w.dekantierzeit):'')+' · ID '+w.id+'</div>'+(res?'<div class="g" style="color:var(--ink);font-weight:600">'+esc(res)+'</div>':'')+(drunk&&open?'<div class="g" style="color:var(--warn)">schon ausgetrunken</div>':'')+(warn.length?'<div class="g" style="color:var(--warn)">⚠ '+warn.map(esc).join(' · ')+'</div>':'')+'</div><div class="num"><b>'+esc(drunk?'–':(w.position||'–'))+'</b><span>'+eur2(num(w.aktueller_wert))+'</span>'+(open?'<div class="mv"><button data-act="anf" data-id="'+r.id+'" aria-label="Gang, Temperatur, Reserve bearbeiten">✎</button></div>':'')+(open&&items.length>1?'<div class="mv"><button data-act="anmv" data-id="'+r.id+'" data-v="-1" aria-label="nach oben"'+(i===0?' disabled':'')+'>▲</button><button data-act="anmv" data-id="'+r.id+'" data-v="1" aria-label="nach unten"'+(i===items.length-1?' disabled':'')+'>▼</button></div>':'')+'</div></div>';
   });
   if(open)h+='<button class="ev add" data-act="anadd">+ Flasche hinzufügen</button>';
   if(open){
@@ -1277,7 +1277,7 @@ document.addEventListener('click',function(ev){
   else if(a==='legend'){S.sheet={type:'legend'};render()}
   else if(a==='genuss'){S.sheet={type:'genuss',id:parseInt(t.getAttribute('data-id'),10)};render()}
   else if(a==='ringpick'){var fr=$('#f-ring');if(fr)fr.value=v;t.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===t)})}
-  else if(a==='open'){S.detail=t.getAttribute('data-k');S.sel=null;S.sheet=null;render()}
+  else if(a==='open'){S.detail=t.getAttribute('data-k');S.sel=t.hasAttribute('data-sel')?parseInt(t.getAttribute('data-sel'),10):null;S.sheet=null;render()}
   else if(a==='back'){S.detail=null;S.sel=null;render()}
   else if(a==='sel'){S.sel=parseInt(t.getAttribute('data-id'),10);render()}
   else if(a==='sheet'){S.sheet={type:v};if(t.hasAttribute('data-ring'))S.sheet.ring=t.getAttribute('data-ring');render();if(v==='edit')return;var f=$('#f-pos')||$('#f-pts')||$('#f-wert');if(f)f.focus()}
