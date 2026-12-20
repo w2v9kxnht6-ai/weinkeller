@@ -137,6 +137,43 @@ h1{margin:0;font-weight:700;font-size:26px;line-height:1.1;letter-spacing:-.015e
 .toast{position:fixed;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:80;background:var(--ink);color:var(--ground);padding:12px 14px;border-radius:12px;font-size:14px}
 .upd{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:90;background:var(--ink);color:var(--ground);padding:12px 14px;border-radius:12px;font-size:14px;font-weight:600;text-align:center;cursor:pointer}
 .load{padding:40px 0;color:var(--muted);text-align:center}
+.tag{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:2px 8px;border-radius:999px;background:#F1E3E8;color:var(--wine);font-size:12px;font-weight:700;max-width:100%;white-space:normal}
+.ev{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:var(--paper);cursor:pointer;font-size:15px}
+.ev .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ev .t b{font-size:17px}
+.ev .s{font-size:13px;color:var(--muted);margin-top:3px}
+.ev.add{background:none;border-style:dashed;text-align:center;color:var(--muted);font-weight:600}
+.banner{display:block;width:100%;text-align:left;margin-top:12px;padding:9px 12px;border:0;border-radius:10px;background:#F1E3E8;color:var(--wine);font-size:14px}
+.ai{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--hair)}
+.ai>div:nth-child(2){cursor:pointer}
+.ai .nr{font-weight:700;color:var(--wine);font-size:15px;padding-top:1px}
+.ai .g{font-size:12px;color:var(--muted);margin-top:2px}
+.mv{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}
+.mv button{width:34px;height:30px;border:1px solid var(--field);border-radius:8px;background:none;font-size:12px;padding:0}
+.mv button[disabled]{opacity:.3}
+.warn{margin-top:12px;padding:9px 11px;border-radius:10px;background:#FBEFD9;color:#6B3A00;font-size:13px;line-height:1.4}
+.warn.okb{background:#E3EFE6;color:#1E5A33}
+.day{margin-top:16px;font-size:12px;font-weight:700;color:var(--wine);text-transform:uppercase;letter-spacing:.04em}
+.st{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--hair);cursor:pointer}
+.st .h{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.st .w{font-size:15px;font-weight:600;line-height:1.25}
+.st .d{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.st.sv .w{color:var(--wine)}
+.st .ic{display:inline-block;width:22px}
+.chk{padding:10px 0;border-top:1px solid var(--hair)}
+.chk .cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.chk .cx{margin-top:6px}
+.chk .cx input{height:40px;margin-top:0}
+.chk .two{margin-top:0}
+.seg{display:flex;border:1px solid var(--field);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 9px;font-size:13px;font-weight:600}
+.seg button.on{background:var(--wine);color:#fff}
+.fav{margin-top:6px;border:1px solid var(--field);border-radius:999px;background:none;padding:4px 11px;font-size:13px}
+.fav.on{background:#F7E7B4;border-color:#C9A227;font-weight:700}
+.btn.del{color:var(--err);border-color:var(--err)}
+.lbtn{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lnk{text-decoration:underline;cursor:pointer}
+.rdot{position:absolute;left:4px;bottom:4px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--wine)}
 </style>
 </head>
 <body>
@@ -147,7 +184,7 @@ h1{margin:0;font-weight:700;font-size:26px;line-height:1.1;letter-spacing:-.015e
 <script>
 (function(){
 'use strict';
-var VERSION='v2.9.0 · 12.12.2026';
+var VERSION='v2.10.0 · 20.12.2026';
 var BUDGET=1500,BUDGET_MAX=1800;
 var ALLOW_SKIP=false; /* entfernen, sobald die Policy auf Login umgestellt ist */
 var SUPA_URL='https://cdxmdavnspgczenhgjmk.supabase.co';
@@ -160,7 +197,7 @@ var NOWPCT=Math.min(100,Math.max(0,((YEAR+THIS.getMonth()/12)-AX0)/(AX1-AX0)*100
 var RC={Rosa:'#C73E75',Grün:'#2B7F47',Blau:'#3566C4'};
 var SORTS=[['trinkende','Trinkende'],['name','Name'],['position','Position'],['wert','Einzelwert'],['jahrgang','Jahrgang']];
 var SPECIAL=['Vor Regal','Linkes Regal','Rosaregal','OWC','LIEFERUNG'];
-var S={rows:[],session:null,tab:'keller',filter:'alle',sort:2,q:'',tfilter:'jetzt',gfilter:'getrunken',detail:null,sel:null,loading:true,error:'',sheet:null,toast:'',newVer:'',f:{art:[],land:[],region:[],reb:[],jg:[]},fsheet:false,regal:{mode:'ring',pos:''},dm:'n',dq:''};
+var S={rows:[],session:null,tab:'keller',filter:'alle',sort:2,q:'',tfilter:'jetzt',gfilter:'getrunken',detail:null,sel:null,loading:true,error:'',sheet:null,toast:'',newVer:'',f:{art:[],land:[],region:[],reb:[],jg:[]},fsheet:false,regal:{mode:'ring',pos:''},dm:'n',dq:'',an:[],af:[],anl:null,anq:'',anErr:''};
 var FLAG={'Frankreich':'🇫🇷','Österreich':'🇦🇹','Italien':'🇮🇹','Spanien':'🇪🇸','Ungarn':'🇭🇺','Kroatien':'🇭🇷','Deutschland':'🇩🇪','Portugal':'🇵🇹','Slowenien':'🇸🇮','Schweiz':'🇨🇭','USA':'🇺🇸'};
 var ARTC={'Rotwein':'#A8324F','Weißwein':'#C9B458','Roséwein':'#E58FA8','Schaumwein':'#7FB6C9','Dessertwein':'#C98A3A'};
 var ARTS=['Rotwein','Weißwein','Roséwein','Schaumwein','Dessertwein'];
@@ -265,6 +302,7 @@ function chipsKeller(){
   var c={alle:live.length,Rosa:0,Grün:0,Blau:0,ohne:0,lief:kellerRows().filter(isLief).length};
   live.forEach(function(r){var k=ringOf(r);if(k)c[k]++;else c.ohne++});
   var defs=[['alle','Alle '+c.alle,''],['Rosa',''+c.Rosa,RC.Rosa],['Grün',''+c['Grün'],RC['Grün']],['Blau',''+c.Blau,RC.Blau],['ohne','Ohne '+c.ohne,''],['lief','Lieferung '+c.lief,'']];
+  var nres=live.filter(isRes).length;if(nres||S.filter==='res')defs.splice(4,0,['res','🍷 Reserviert '+nres,'']);
   return '<div class="chips">'+defs.map(function(d){return '<button data-act="filter" data-v="'+d[0]+'" aria-label="'+esc(d[0])+'" class="'+(S.filter===d[0]?'on':'')+'">'+(d[2]?'<span class="sq" style="background:'+d[2]+'"></span>':'')+esc(d[1])+'</button>'}).join('')+'</div>';
 }
 function viewKeller(){
@@ -276,6 +314,7 @@ function viewKeller(){
     if(!passF(r))return false;
     if(S.dq&&!dqDef(S.dq)[2](r))return false;
     if(f==='lief')return isLief(r);
+    if(f==='res')return isRes(r);
     if(f==='alle')return true;
     if(f==='ohne')return !ringOf(r);
     return ringOf(r)===f;
@@ -287,6 +326,7 @@ function viewKeller(){
   var tot=inh.reduce(function(t,r){return t+(num(r.aktueller_wert)||0)},0);
   var lw=lief.reduce(function(t,r){return t+(num(r.aktueller_wert)||0)},0);
   var h='<div class="head"><h1>Weinkeller</h1><div class="stat"><small>'+inh.length+' Flaschen</small><br><b>'+eur(tot)+'</b> <small>Wert</small>'+(lief.length?'<br><small>+ Lieferung '+lief.length+' ('+eur(lw)+')</small>':'')+'</div></div>';
+  h+=anBannerHtml();
   h+='<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#44534A" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Wein, Produzent, Traube oder ID" value="'+esc(S.q)+'" autocomplete="off"></label>';
   h+=chipsKeller();
   var nf=fcount()+(S.dq?1:0);
@@ -300,7 +340,7 @@ function viewKeller(){
   gs.forEach(function(g){
     var ringTxt=(g.ring||'kein Ring')+(g.ringMixed?' (teils)':'');
     h+='<div class="row'+(g.ring?' r-'+({'Rosa':'rosa','Grün':'gruen','Blau':'blau'})[g.ring]:'')+'" data-act="open" data-k="'+esc(g.key)+'"><div class="pos">'+esc(g.posTxt)+(g.posSub?'<small>'+esc(g.posSub)+'</small>':'')+'</div>'+
-      '<div style="min-width:0"><div class="name"><b class="jg">'+esc(g.jg)+'</b>'+esc(g.p.produzent)+'</div><div class="prod">'+(g.p.land?flag(g.p.land)+' ':'')+esc(g.name)+(g.p.region?' · '+esc(g.p.region):'')+(g.p.flaschengroesse&&!/^0[.,]75\s*l?$/i.test(String(g.p.flaschengroesse).trim())?' · '+esc(g.p.flaschengroesse):'')+'</div>'+barHtml(g,false)+'<div class="meta">'+(g.p.weinart?'<span class="sq" style="background:'+(ARTC[g.p.weinart]||'#999')+'"></span> '+esc(g.p.weinart)+', ':'')+esc(ringTxt)+', '+esc(windowTxt(g))+'</div></div>'+
+      '<div style="min-width:0"><div class="name"><b class="jg">'+esc(g.jg)+'</b>'+esc(g.p.produzent)+'</div><div class="prod">'+(g.p.land?flag(g.p.land)+' ':'')+esc(g.name)+(g.p.region?' · '+esc(g.p.region):'')+(g.p.flaschengroesse&&!/^0[.,]75\s*l?$/i.test(String(g.p.flaschengroesse).trim())?' · '+esc(g.p.flaschengroesse):'')+'</div>'+resTagHtml(g.rows)+barHtml(g,false)+'<div class="meta">'+(g.p.weinart?'<span class="sq" style="background:'+(ARTC[g.p.weinart]||'#999')+'"></span> '+esc(g.p.weinart)+', ':'')+esc(ringTxt)+', '+esc(windowTxt(g))+'</div></div>'+
       '<div class="num"><b>'+g.n+' ×</b><span>'+eur(g.wert)+'</span></div></div>';
   });
   h+='</div><div class="foot"><span>'+VERSION+' · <button data-act="refresh">Neu laden</button></span>'+(S.session?'<button data-act="logout">Abmelden</button>':'<span>ohne Anmeldung</span>')+'</div>';
@@ -321,20 +361,20 @@ function viewRegal(){
       var r=rs[0],bg,fg='#fff';
       if(md==='ring'){var rg=ringOf(r);bg=rg?RC[rg]:'#7A857E'}
       else{bg=ARTC[r.weinart]||'#7A857E';fg=artFg(r.weinart)}
-      h+='<button class="rc f'+(sel===k?' sel':'')+'" data-act="rcell" data-v="'+k+'" style="background:'+bg+';color:'+fg+'" aria-label="'+k+'">'+(r.jahrgang?String(r.jahrgang).slice(-2):'·')+(rs.length>1?'<small>'+rs.length+'</small>':'')+'</button>';
+      h+='<button class="rc f'+(sel===k?' sel':'')+'" data-act="rcell" data-v="'+k+'" style="background:'+bg+';color:'+fg+'" aria-label="'+k+'">'+(r.jahrgang?String(r.jahrgang).slice(-2):'·')+(rs.length>1?'<small>'+rs.length+'</small>':'')+(rs.some(isRes)?'<i class="rdot"></i>':'')+'</button>';
     }
   });
   h+='</div>';
   var other=Object.keys(by).filter(function(k){return !/^[A-L][1-7]$/i.test(k)}).sort(function(a,b){return posKey(a)-posKey(b)});
   h+='<div class="sp">'+other.map(function(k){return '<button data-act="rcell" data-v="'+esc(k)+'" class="'+(sel===k?'on':'')+'">'+esc(k)+' '+by[k].length+'</button>'}).join('')+'</div>';
   var leg=md==='ring'?[['Rosa',RC.Rosa],['Grün',RC['Grün']],['Blau',RC.Blau],['kein Ring','#7A857E']]:ARTS.map(function(a){return [a,ARTC[a]]});
-  h+='<div class="subbar" style="flex-wrap:wrap;justify-content:flex-start;gap:12px">'+leg.map(function(x){return '<span><span class="sq" style="background:'+x[1]+'"></span> '+esc(x[0])+'</span>'}).join('')+'</div>';
+  h+='<div class="subbar" style="flex-wrap:wrap;justify-content:flex-start;gap:12px">'+leg.map(function(x){return '<span><span class="sq" style="background:'+x[1]+'"></span> '+esc(x[0])+'</span>'}).join('')+(live.some(isRes)?'<span><i class="rdot" style="position:static;display:inline-block;margin-right:4px"></i>reserviert</span>':'')+'</div>';
   if(sel){
     var list=by[sel]||[];
     h+='<div class="sec">'+esc(sel)+': '+(list.length?list.length+' Flasche'+(list.length>1?'n':''):'leer')+'</div><div class="rl">';
     list.forEach(function(r){
       var g=groups(function(x){return x===r})[0];
-      h+='<div class="it" data-act="open" data-k="'+esc(keyOf(r))+'"><div style="font-size:13px;color:var(--muted)">ID '+r.id+'</div><div style="min-width:0"><div class="prod">'+(r.land?flag(r.land)+' ':'')+esc(r.produzent)+'</div><div class="name"><b class="jg">'+(r.jahrgang||'NV')+'</b>'+esc(r.weinname)+'</div></div><div style="font-size:12px;color:var(--muted);text-align:right">'+esc(windowTxt(g))+'</div></div>';
+      h+='<div class="it" data-act="open" data-k="'+esc(keyOf(r))+'"><div style="font-size:13px;color:var(--muted)">ID '+r.id+'</div><div style="min-width:0"><div class="prod">'+(r.land?flag(r.land)+' ':'')+esc(r.produzent)+'</div><div class="name"><b class="jg">'+(r.jahrgang||'NV')+'</b>'+esc(r.weinname)+'</div>'+resTagHtml([r])+'</div><div style="font-size:12px;color:var(--muted);text-align:right">'+esc(windowTxt(g))+'</div></div>';
     });
     h+='</div>';
   }else h+='<div class="sec">Fach antippen für Details. Zahl im Fach: Jahrgang (zweistellig), kleine Zahl oben rechts: mehrere Flaschen.</div>';
@@ -362,6 +402,7 @@ function viewDash(){
   var diff=wk-ek;
   var met=S.dm;
   var h='<div class="head"><h1>Übersicht</h1><div class="stat"><small>ohne Lieferung</small><br><button class="pill" data-act="dmode">'+(met==='n'?'Flaschen':'Wert')+'</button></div></div>';
+  h+=anDashHtml();
   h+='<div class="kpis"><div class="kpi"><small>Flaschen</small><b>'+rows.length+'</b></div><div class="kpi"><small>Wert</small><b>'+eur(wert)+'</b></div>'+
      '<div class="kpi"><small>Einkauf ('+ekn+' Fl., ohne Geschenke)</small><b>'+eur(ek)+'</b></div><div class="kpi"><small>Wert minus Einkauf</small><b>'+(diff>=0?'+':'−')+eur(Math.abs(diff))+'</b></div></div>';
   h+='<div class="sub" style="margin-top:8px;font-size:12px;color:var(--muted)">'+Object.keys(prod).length+' Produzenten, '+groups(function(r){return rows.indexOf(r)>=0}).length+' Weine. Balken antippen: Keller mit diesem Filter.</div>';
@@ -417,7 +458,7 @@ function viewTrink(){
   list.forEach(function(g){
     var past=g.ende!=null&&g.ende<YEAR;
     var st=past?'Fenster seit '+g.ende+' vorbei':(g.ende!=null?'trinken bis '+g.ende+(g.open?'+':''):'');
-    h+='<div class="trow" data-act="open" data-k="'+esc(g.key)+'"><div class="t1"><div class="name">'+esc(g.title)+'</div><div class="prod" style="flex:none">'+esc(g.posTxt)+(g.n>1?' ('+g.n+' ×)':'')+'</div></div><div class="prod">'+esc(g.p.produzent)+'</div>'+barHtml(g,true)+'<div class="t3"><span>'+esc(windowTxt(g))+'</span><span style="font-weight:600;color:'+(past?'var(--warn)':'var(--ink)')+'">'+esc(st)+'</span></div></div>';
+    h+='<div class="trow" data-act="open" data-k="'+esc(g.key)+'"><div class="t1"><div class="name">'+esc(g.title)+'</div><div class="prod" style="flex:none">'+esc(g.posTxt)+(g.n>1?' ('+g.n+' ×)':'')+'</div></div><div class="prod">'+esc(g.p.produzent)+'</div>'+barHtml(g,true)+'<div class="t3"><span>'+esc(windowTxt(g))+(g.rows.some(isRes)?' · 🍷 verplant':'')+'</span><span style="font-weight:600;color:'+(past?'var(--warn)':'var(--ink)')+'">'+esc(st)+'</span></div></div>';
   });
   return h;
 }
@@ -435,7 +476,8 @@ function viewGetrunken(){
   if(!rows.length)h+='<div class="empty">Keine Einträge.</div>';
   rows.forEach(function(r){
     var pts=r.eigene_bewertung!=null?r.eigene_bewertung:null;
-    h+='<div class="drow"><div class="t1"><div style="min-width:0"><div class="prod">'+esc(r.produzent)+'</div><div class="name" style="white-space:normal">'+esc((r.weinname||'')+(r.jahrgang?' '+r.jahrgang:''))+'</div></div><div class="num" style="flex:none">'+(pts!=null?'<span class="pts">'+pts+'</span><br>':'')+'<span>'+(r.getrunken_am?esc(fmtDate(r.getrunken_am)):(arch?'früher':'ohne Datum'))+'</span></div></div>'+(r.genuss_notiz?'<div class="note">'+esc(r.genuss_notiz)+'</div>':'')+'<div class="prod" style="margin-top:3px;display:flex;justify-content:space-between;align-items:center"><span>ID '+r.id+'</span><span><button class="pill" data-act="genuss" data-id="'+r.id+'">Bearbeiten</button>'+(arch?'':' <button class="pill" data-act="undo" data-id="'+r.id+'">Rückgängig</button>')+'</span></div></div>';
+    var af=S.af.filter(function(x){return x.wein_id===r.id&&x.ergebnis==='getrunken'})[0],aan=af&&anById(af.anlass_id);
+    h+='<div class="drow"><div class="t1"><div style="min-width:0"><div class="prod">'+esc(r.produzent)+'</div><div class="name" style="white-space:normal">'+esc((r.weinname||'')+(r.jahrgang?' '+r.jahrgang:''))+'</div></div><div class="num" style="flex:none">'+(pts!=null?'<span class="pts">'+pts+'</span><br>':'')+'<span>'+(r.getrunken_am?esc(fmtDate(r.getrunken_am)):(arch?'früher':'ohne Datum'))+'</span></div></div>'+(r.genuss_notiz?'<div class="note">'+esc(r.genuss_notiz)+'</div>':'')+(aan?'<div class="note" data-act="anopen" data-id="'+aan.id+'" style="color:var(--wine);cursor:pointer">🍷 '+esc(aan.titel)+(af.favorit?' · 🏆 Favorit':'')+'</div>':'')+'<div class="prod" style="margin-top:3px;display:flex;justify-content:space-between;align-items:center"><span>ID '+r.id+'</span><span><button class="pill" data-act="genuss" data-id="'+r.id+'">Bearbeiten</button>'+(arch?'':' <button class="pill" data-act="undo" data-id="'+r.id+'">Rückgängig</button>')+'</span></div></div>';
   });
   h+='</div>';
   return h;
@@ -460,6 +502,8 @@ function viewDetail(){
   var rh=ringHint(sg.ring,sg.ende);
   if(rh)h+='<div style="margin-top:8px;font-size:13px;color:var(--warn)">Hinweis: '+esc(rh[1])+(rh[0]?'. Vorschlag Ring '+esc(rh[0])+'.':'.')+'</div>';
   h+='<div style="margin-top:10px"><button class="pill" data-act="sheet" data-v="edit"'+(rh&&rh[0]?' data-ring="'+rh[0]+'"':'')+'>Ring, Trinkfenster, Notiz bearbeiten</button></div>';
+  var rsv=resOf(sel.id);
+  h+='<div style="margin-top:6px">'+(rsv?'<span class="tag" data-act="anopen" data-id="'+rsv.a.id+'" style="cursor:pointer">🍷 ID '+sel.id+' reserviert: '+esc(rsv.a.titel)+' '+dm(rsv.a.datum)+(rsv.f.rolle==='reserve'?' (Reserve)':'')+'</span> <button class="pill" data-act="unreserve">Aufheben</button>':(isLief(sel)?'':'<button class="pill" data-act="reserve">🍷 Für Anlass reservieren</button>'))+'</div>';
   if(g.n>1)h+='<div style="margin-top:6px;font-size:12px;color:var(--muted)">Angaben für Flasche ID '+sel.id+' ('+esc(sel.position||'–')+')'+(diff.length?'. Flaschen unterscheiden sich bei '+esc(diff.join(', ')):'')+'</div>';
   var kv=[];
   function add(k,v){if(v!=null&&String(v).trim()!=='')kv.push([k,v])}
@@ -478,7 +522,7 @@ function viewDetail(){
   h+='<div style="margin-top:16px;border-top:1px solid var(--hair)">'+kvh+(p.notiz?'<div class="kv"><div>Notiz</div><div style="font-weight:400">'+esc(p.notiz)+'</div></div>':'')+'</div>';
   h+='<div class="sec">Flaschen (eine Zeile je Flasche), Auswahl für die Aktionen</div>';
   g.rows.forEach(function(r){
-    h+='<div class="btl'+(r.id===sel.id?' on':'')+'" data-act="sel" data-id="'+r.id+'"><div style="font-size:13px;color:var(--muted)">ID '+r.id+'</div><div style="min-width:0"><div style="font-size:15px;font-weight:600">'+esc(r.position||'–')+'</div><div style="font-size:12px;color:var(--muted)">'+(num(r.einkaufspreis)!=null?'EK '+eur2(num(r.einkaufspreis)):'ohne EK')+(ringOf(r)?' · <span class="sq" style="background:'+RC[ringOf(r)]+'"></span> '+esc(ringOf(r)):'')+'</div></div><div style="font-size:13px;color:var(--muted)">'+(r.id===sel.id?'gewählt':'')+'</div></div>';
+    h+='<div class="btl'+(r.id===sel.id?' on':'')+'" data-act="sel" data-id="'+r.id+'"><div style="font-size:13px;color:var(--muted)">ID '+r.id+'</div><div style="min-width:0"><div style="font-size:15px;font-weight:600">'+esc(r.position||'–')+'</div><div style="font-size:12px;color:var(--muted)">'+(num(r.einkaufspreis)!=null?'EK '+eur2(num(r.einkaufspreis)):'ohne EK')+(ringOf(r)?' · <span class="sq" style="background:'+RC[ringOf(r)]+'"></span> '+esc(ringOf(r)):'')+(isRes(r)?' · 🍷 '+esc(resOf(r.id).a.titel):'')+'</div></div><div style="font-size:13px;color:var(--muted)">'+(r.id===sel.id?'gewählt':'')+'</div></div>';
   });
   h+='</div>';
   h+='<div class="actions"><button class="btn" data-act="sheet" data-v="wert">Wert</button><button class="btn" data-act="sheet" data-v="pos">Position</button><button class="btn pri" data-act="sheet" data-v="drink">Austrinken</button></div>';
@@ -494,6 +538,8 @@ function selRow(){return S.rows.filter(function(r){return r.id===S.sel})[0]}
 
 function sheetHtml(){
   var sh=S.sheet;if(!sh)return '';
+  if(sh.type==='reserve')return reserveSheet();
+  if(sh.type.indexOf('an')===0)return anSheet(sh);
   if(sh.type==='sort'){
     return '<div class="ov"><div class="sheet"><h2>Sortieren</h2><div class="quick" style="margin-top:14px">'+SORTS.map(function(x,i){return '<button type="button" data-act="setsort" data-v="'+i+'" class="'+(S.sort===i?'on':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div><div class="btns" style="grid-template-columns:1fr"><button type="button" class="btn" data-act="closesheet">Schließen</button></div></div></div>';
   }
@@ -588,7 +634,8 @@ function render(){
   if(needLogin&&!S.session){
     app.innerHTML='';layer.innerHTML=loginHtml();return;
   }
-  var keepQ=document.activeElement&&document.activeElement.id==='q';
+  var keepId=document.activeElement&&(document.activeElement.id==='q'||document.activeElement.id==='anq')?document.activeElement.id:null;
+  var keepQ=!!keepId;
   var qpos=keepQ?document.activeElement.selectionStart:0;
   var body;
   if(S.loading)body='<div class="load">Lade Keller …</div>';
@@ -600,16 +647,485 @@ function render(){
   app.innerHTML='<div class="scroll" id="sc">'+body+'</div>'+tabs;
   if(st)$('#sc').scrollTop=top;
   var det=S.detail&&!S.loading?viewDetail():'';
-  layer.innerHTML=(det?'<div class="detail" id="dt">'+det+'</div>':'')+sheetHtml()+fsheetHtml()+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'')+(S.newVer?'<div class="upd" data-act="update">Neue Version '+esc(S.newVer)+' verfügbar. Tippen zum Laden.</div>':'');
-  if(keepQ){var q=$('#q');if(q){q.focus();try{q.setSelectionRange(qpos,qpos)}catch(e){}}}
+  var anv=S.anl&&!S.loading?viewAnlass():'';
+  var keep={};['#anv','#dt'].forEach(function(k){var e=$(k+' .scroll');if(e)keep[k]=e.scrollTop});var sst=$('.sheet');var sTop=sst?sst.scrollTop:0;
+  layer.innerHTML=(anv?'<div class="detail" id="anv">'+anv+'</div>':'')+(det?'<div class="detail" id="dt">'+det+'</div>':'')+sheetHtml()+fsheetHtml()+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'')+(S.newVer?'<div class="upd" data-act="update">Neue Version '+esc(S.newVer)+' verfügbar. Tippen zum Laden.</div>':'');
+  Object.keys(keep).forEach(function(k){var e=$(k+' .scroll');if(e)e.scrollTop=keep[k]});var sst2=$('.sheet');if(sst2&&sTop)sst2.scrollTop=sTop;
+  if(keepQ){var q=$('#'+keepId);if(q){q.focus();try{q.setSelectionRange(qpos,qpos)}catch(e){}}}
+}
+
+/* ---------- Anlässe (v2.10) ---------- */
+var GAENGE=['Aperitif','Vorspeise','Hauptgang','Käse','Dessert','frei'];
+var ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+var LAGER_T=18,TAU={'Kühlschrank':120,'Draußen':90};
+function anById(id){return S.an.filter(function(a){return a.id===id})[0]}
+function anOpenList(){return S.an.filter(function(a){return a.status==='geplant'}).sort(function(a,b){return a.datum<b.datum?-1:a.datum>b.datum?1:a.id-b.id})}
+function anFl(aid){return S.af.filter(function(f){return f.anlass_id===aid}).sort(function(a,b){return a.reihenfolge-b.reihenfolge||a.id-b.id})}
+function anItems(aid){return anFl(aid).map(function(f){return {f:f,r:rowById(f.wein_id)}}).filter(function(x){return x.r})}
+function rowById(id){for(var i=0;i<S.rows.length;i++)if(S.rows[i].id===id)return S.rows[i];return null}
+function resOf(wid){var r=rowById(wid);if(!r||isDrunk(r))return null;for(var i=0;i<S.af.length;i++){var f=S.af[i];if(f.wein_id!==wid)continue;var a=anById(f.anlass_id);if(a&&a.status==='geplant')return {a:a,f:f}}return null}
+function isRes(r){return !!resOf(r.id)}
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function wdTxt(ds){var p=String(ds||'').split('-');if(p.length!==3)return ds||'';var d=new Date(+p[0],+p[1]-1,+p[2]);return d.toLocaleDateString('de-AT',{weekday:'short'})+' '+(+p[2])+'.'+(+p[1])+'.'+p[0]}
+function relDay(ds){var t=new Date();if(ds===ymd(t))return 'heute';t.setDate(t.getDate()+1);if(ds===ymd(t))return 'morgen';return 'am '+wdTxt(ds)}
+function dm(ds){var p=String(ds||'').split('-');return p.length===3?(+p[2])+'.'+(+p[1])+'.':''}
+function hm(t){return t?String(t).slice(0,5):''}
+function shortN(r){var n=String(r.weinname||'').trim();var base=n&&n.length<=24?n:(r.produzent||n);return base+(r.jahrgang?' '+r.jahrgang:'')}
+function longN(r){return (r.jahrgang?r.jahrgang+' ':'')+(r.produzent||'')+(r.weinname?' – '+r.weinname:'')}
+function resTagHtml(rows){
+  var m={},o=[];rows.forEach(function(r){var x=resOf(r.id);if(!x)return;if(!m[x.a.id]){m[x.a.id]={a:x.a,n:0};o.push(m[x.a.id])}m[x.a.id].n++});
+  if(!o.length)return '';var k=keyOf(rows[0]),tot=S.rows.filter(function(r){return !isDrunk(r)&&keyOf(r)===k}).length;
+  return o.map(function(x){return '<div class="tag">🍷 '+esc(x.a.titel)+' '+dm(x.a.datum)+(tot>1&&x.n<tot?' · '+x.n+' von '+tot:'')+'</div>'}).join('');
+}
+function alcOf(r){var m=String(r.alkohol||'').replace(',','.').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):null}
+function defTemp(r){var a=alcOf(r),art=r.weinart;
+  if(art==='Schaumwein')return '6–8';
+  if(art==='Dessertwein'||art==='Roséwein')return '8–10';
+  if(art==='Weißwein')return a!=null&&a>12.5?'10–12':'8–10';
+  if(art==='Rotwein')return a!=null&&a<=12.5?'14–16':'16–18';
+  return '';
+}
+function tempMid(s){var m=String(s||'').replace(/,/g,'.').match(/-?\d+(?:\.\d+)?/g);if(!m)return null;var a=parseFloat(m[0]),b=m[1]!=null?parseFloat(m[1]):a;return (a+b)/2}
+function tempLo(s){var m=String(s||'').replace(',','.').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):null}
+function fmtT(t){return String(t).replace('.',',')+' °C'}
+function defGang(r){return r.weinart==='Dessertwein'?'Dessert':r.weinart==='Rotwein'?'Hauptgang':'Aperitif'}
+function dekMin(s){
+  s=String(s||'').toLowerCase().replace(/,/g,'.').trim();if(!s)return null;
+  var m=s.match(/(\d+(?:\.\d+)?)\s*(?:-\s*\d+(?:\.\d+)?)?\s*(min|h)?/);if(!m)return null;
+  var v=parseFloat(m[1]);if(m[2]==='min')return Math.round(v);if(v>=24&&!m[2])return null;return Math.round(v*60);
+}
+function durTxt(m){if(m<60)return m+' Min.';var h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r+' Min.':'')}
+function sizeL(r){var m=String(r.flaschengroesse||'').replace(',','.').match(/\d+(\.\d+)?/);var v=m?parseFloat(m[0]):0.75;if(v>10)v=v/100;return v||0.75}
+function fmtL(v){return (Math.round(v*100)/100).toLocaleString('de-AT')+' l'}
+function wWarn(r,a){
+  var w=[],y=a&&a.datum?year(a.datum):YEAR;
+  var s=year(r.trinkreife_start),e=year(r.trinkreife_ende);
+  if(s!=null&&s>y)w.push('noch zu jung (Trinkfenster ab '+s+')');
+  if(e!=null&&e<y&&!/\+/.test(String(r.trinkreife_ende)))w.push('Trinkfenster seit '+e+' vorbei');
+  if(ringOf(r)==='Blau'){var g=String(r.notiz||'').match(/Grund Blau:\s*([^\n]*)/i);w.push('Highlight (Blau)'+(g&&g[1]?': '+g[1].trim():''))}
+  var k=keyOf(r);if(!S.rows.some(function(x){return x.id!==r.id&&!isDrunk(x)&&keyOf(x)===k}))w.push('letzte Flasche dieses Weins');
+  return w;
+}
+function orderWarn(items){
+  var w=[],red=false,prev=null;
+  items.forEach(function(x){var r=x.r,art=r.weinart;
+    if((art==='Weißwein'||art==='Schaumwein'||art==='Roséwein')&&red)w.push(shortN(r)+': Weiß oder Rosé nach Rot');
+    if(art==='Rotwein')red=true;
+    if(prev&&prev.weinart==='Dessertwein'&&art!=='Dessertwein')w.push(shortN(r)+': trocken nach süß');
+    var a1=prev?alcOf(prev):null,a2=alcOf(r);
+    if(prev&&prev.weinart===art&&a1!=null&&a2!=null&&a1-a2>=1.5)w.push(shortN(r)+': deutlich leichter als '+shortN(prev));
+    prev=r;
+  });
+  return w;
+}
+function mengeHtml(a,items){
+  var tr=Math.max(0,(a.personen||0)-(a.fahrer||0));
+  var norm=items.filter(function(x){return x.f.rolle!=='reserve'});
+  if(!tr||!norm.length)return '';
+  var L=norm.reduce(function(t,x){return t+sizeL(x.r)},0),need=tr*0.375,ratio=L/need,probe=norm.length*0.1*tr;
+  var st=ratio<0.8?'knapp':ratio>1.5?'reichlich':'passt';
+  return '<div class="warn'+(st==='passt'?' okb':'')+'"><b>Menge: '+st+'.</b> '+norm.length+' Flasche'+(norm.length>1?'n':'')+' ('+fmtL(L)+') für '+tr+' Trinkende'+(a.fahrer?' ('+a.fahrer+' Fahrer)':'')+', also '+fmtL(L/tr)+' pro Kopf. Faustregel: ½ Flasche pro Kopf und Abend. Als Probe (0,1 l je Wein und Person) reichen '+fmtL(probe)+'.</div>';
+}
+function toMin(t){if(!t)return null;var p=String(t).split(':');if(p.length<2)return null;return +p[0]*60+ +p[1]}
+function fmtMin(m){var x=((m%1440)+1440)%1440;return ('0'+Math.floor(x/60)).slice(-2)+':'+('0'+(x%60)).slice(-2)}
+function serveMin(a,gang){
+  var s=toMin(a.zeit_start),h=toMin(a.zeit_haupt);if(s==null&&h==null)return null;if(s==null)s=h;if(h==null)h=s;
+  if(gang==='Aperitif')return s;if(gang==='Vorspeise')return Math.round((s+h)/2/5)*5;if(gang==='Hauptgang')return h;if(gang==='Käse')return h+60;if(gang==='Dessert')return h+90;return null;
+}
+function coolTemp(a){var c=a.kuehlung||'Kühlschrank';var t=c==='Draußen'?num(a.aussen_temp):num(a.kuehlschrank_temp);if(t==null&&c!=='Draußen')t=6;return t}
+function planSteps(a){
+  if(serveMin(a,'Aperitif')==null)return null;
+  var items=anItems(a.id),steps=[],ov=a.zeitplan_anpassung||{};
+  var norm=items.filter(function(x){return x.f.rolle!=='reserve'&&!isDrunk(x.r)});
+  var last=serveMin(a,'Aperitif');
+  norm.forEach(function(x){var t=serveMin(a,x.f.gang);if(t==null)t=last;x.t=t;last=t});
+  var cool=a.kuehlung||'Kühlschrank',Ta=coolTemp(a),ay=year(a.datum)||YEAR;
+  var old=norm.filter(function(x){return x.r.weinart==='Rotwein'&&x.r.jahrgang&&ay-x.r.jahrgang>=10});
+  if(old.length)steps.push({k:'vortag',m:-240,ic:'🍾',w:'Rotweine aufrecht stellen',d:old.map(function(x){return shortN(x.r)+' ('+(x.r.position||'–')+')'}).join(', ')+'. Das Depot setzt sich bis morgen.'});
+  norm.forEach(function(x){
+    var r=x.r,got=false,pos='aus '+(r.position||'–')+' holen · ID '+r.id;
+    var tz=tempMid(x.f.servier_temp||defTemp(r));
+    if(tz!=null&&tz<LAGER_T){
+      if(Ta==null)steps.push({k:'k'+x.f.id,m:x.t-30,ic:'⚠️',w:shortN(r)+': Außentemperatur fehlt',d:'Im Anlass unter Bearbeiten eintragen'});
+      else if(Ta>=tz)steps.push({k:'k'+x.f.id,m:x.t-30,ic:'⚠️',w:shortN(r)+': Kühlung zu warm',d:'Bei '+fmtT(Ta)+' werden '+fmtT(tz)+' nicht erreicht'});
+      else{
+        var mins=Math.max(10,Math.round(TAU[cool]*Math.log((LAGER_T-Ta)/(tz-Ta))/5)*5);
+        steps.push({k:'k'+x.f.id,m:x.t-mins,ic:'❄️',w:shortN(r)+(cool==='Draußen'?' nach draußen':' in den Kühlschrank'),d:'Ziel '+fmtT(tz)+', ca. '+durTxt(mins)+' · '+pos});got=true;
+        if(cool==='Draußen')steps.push({k:'h'+x.f.id,m:x.t,ic:'🏠',w:shortN(r)+' hereinholen',d:Ta<=0?'Frost: Wein kann gefrieren und den Korken herausdrücken. Pünktlich holen!':'in den Kühler stellen'});
+      }
+    }
+    var dmn=dekMin(r.dekantierzeit),age=r.jahrgang?ay-r.jahrgang:0,kost=age>=10?' · vorher kosten (Kork, Reife)':'';
+    if(dmn!=null&&dmn>0)steps.push({k:'d'+x.f.id,m:x.t-dmn,ic:'🫗',w:shortN(r)+' öffnen und dekantieren',d:durTxt(dmn)+kost+(got?'':' · '+pos)});
+    else steps.push({k:'d'+x.f.id,m:x.t-5,ic:'🍷',w:shortN(r)+' öffnen',d:(dmn===0?'nicht dekantieren':'kurz vor dem Servieren, keine Dekantierzeit hinterlegt')+kost+(got?'':' · '+pos)});
+  });
+  var byT={},ord=[];norm.forEach(function(x){if(!byT[x.t]){byT[x.t]=[];ord.push(x.t)}byT[x.t].push(x)});
+  ord.forEach(function(t){var xs=byT[t];steps.push({k:'s'+t,m:t,ic:t===serveMin(a,'Aperitif')?'🥂':'🍽️',w:(xs[0].f.gang&&xs[0].f.gang!=='frei'?xs[0].f.gang:'Servieren')+': '+xs.map(function(x){return shortN(x.r)}).join(', '),d:xs.map(function(x){return x.f.servier_temp||defTemp(x.r)}).filter(Boolean).map(function(v){return v+' °C'}).join(' · '),serve:true})});
+  var res=items.filter(function(x){return x.f.rolle==='reserve'&&!isDrunk(x.r)});
+  if(res.length)steps.push({k:'reserve',m:serveMin(a,'Aperitif')-15,ic:'🛟',w:'Reserve bereithalten',d:res.map(function(x){return shortN(x.r)+' ('+(x.r.position||'–')+', ID '+x.r.id+')'}).join(', ')});
+  steps.forEach(function(s){var o=ov[s.k];if(o!=null&&o!==''){var p=String(o).split('|');var mm=toMin(p[0]);if(mm!=null){s.m=mm+(p[1]==='v'?-1440:0);s.adj=true}}});
+  steps.sort(function(x,y){return x.m-y.m});
+  return steps;
+}
+function icsText(a,steps){
+  var p=a.datum.split('-');
+  function pad(n){return ('0'+n).slice(-2)}
+  function dt(m){var d=new Date(+p[0],+p[1]-1,+p[2],0,m);return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00'}
+  function tx(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+  function fold(l){var c=Array.from(l),o=[];for(var i=0;i<c.length;i+=60)o.push(c.slice(i,i+60).join(''));return o.join('\r\n ')}
+  var n=new Date(),stamp=n.getUTCFullYear()+pad(n.getUTCMonth()+1)+pad(n.getUTCDate())+'T'+pad(n.getUTCHours())+pad(n.getUTCMinutes())+'00Z';
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Weinkeller//Anlass//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+tx(a.titel)];
+  steps.forEach(function(s){L.push('BEGIN:VEVENT','UID:anlass-'+a.id+'-'+s.k+'@weinkeller','DTSTAMP:'+stamp,'DTSTART:'+dt(s.m),'DURATION:PT10M','SUMMARY:'+tx('🍷 '+s.w),'DESCRIPTION:'+tx((s.d?s.d+'\n':'')+a.titel),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+tx(s.w),'TRIGGER:PT0M','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n')+'\r\n';
+}
+function karteText(a){
+  var items=anItems(a.id),norm=items.filter(function(x){return x.f.rolle!=='reserve'}),res=items.filter(function(x){return x.f.rolle==='reserve'});
+  var t='Bitte Weinkarte erstellen für den Anlass „'+a.titel+'“ (Anlass-ID '+a.id+').\n'+wdTxt(a.datum)+(a.zeit_start?', Anstoßen '+hm(a.zeit_start):'')+(a.zeit_haupt?', Hauptgang '+hm(a.zeit_haupt):'')+'\n';
+  if(a.personen)t+=a.personen+' Personen'+(a.fahrer?' ('+a.fahrer+' Fahrer)':'')+'\n';
+  if(a.speise)t+='Speise: '+a.speise+'\n';
+  if(a.notiz)t+='Notiz: '+a.notiz+'\n';
+  t+='\nWeine in Servierfolge:\n';
+  norm.forEach(function(x,i){t+=(ROM[i]||(i+1))+'. '+longN(x.r)+' (ID '+x.r.id+(x.f.gang?', '+x.f.gang:'')+', '+(x.f.servier_temp||defTemp(x.r))+' °C)\n'});
+  if(res.length)t+='Reserve: '+res.map(function(x){return longN(x.r)+' (ID '+x.r.id+')'}).join('; ')+'\n';
+  return t;
+}
+function bestFree(rows){var c=rows.filter(function(r){return !isDrunk(r)&&!isLief(r)&&!isRes(r)});c.sort(function(a,b){return posKey(a.position)-posKey(b.position)||a.id-b.id});return c[0]||null}
+function anVal(a){return anItems(a.id).filter(function(x){return x.f.rolle!=='reserve'}).reduce(function(t,x){return t+(num(x.r.aktueller_wert)||0)},0)}
+
+/* Übersicht-Abschnitt und Keller-Banner */
+function anDashHtml(){
+  var h='<div class="dsec">Anlässe</div>';
+  if(S.anErr)return h+'<div class="sub" style="font-size:12px;color:var(--err)">'+esc(S.anErr)+'</div>';
+  anOpenList().forEach(function(a){
+    var n=anItems(a.id).filter(function(x){return x.f.rolle!=='reserve'}).length;
+    h+='<div class="ev" data-act="anopen" data-id="'+a.id+'"><div class="t"><b>'+esc(a.titel)+'</b><span class="pill">Öffnen</span></div><div class="s">'+esc(wdTxt(a.datum))+(a.personen?' · '+a.personen+' Personen':'')+(a.speise?' · '+esc(a.speise):'')+'</div><div class="s"><b style="color:var(--ink)">'+n+' Flasche'+(n===1?'':'n')+' reserviert</b> · Wert '+eur2(anVal(a))+'</div></div>';
+  });
+  h+='<button class="ev add" data-act="annew">+ Neuer Anlass</button>';
+  var done=S.an.filter(function(a){return a.status==='abgeschlossen'}).sort(function(a,b){return a.datum<b.datum?1:-1});
+  if(done.length){h+='<div class="sub" style="font-size:12px;color:var(--muted);margin-top:8px">Abgeschlossen</div>';done.slice(0,8).forEach(function(a){h+='<button class="db" data-act="anopen" data-id="'+a.id+'"><span class="l" style="grid-column:span 2">'+esc(a.titel)+'</span><span class="v" style="font-weight:400;font-size:12px">'+dm(a.datum)+String(a.datum).slice(2,4)+'</span></button>'})}
+  return h;
+}
+function anBannerHtml(){
+  var t=ymd(new Date());
+  return anOpenList().map(function(a){
+    var n=anItems(a.id).filter(function(x){return x.f.rolle!=='reserve'}).length;
+    var past=a.datum<t;
+    return '<button class="banner" data-act="anopen" data-id="'+a.id+'">🍷 <b>'+esc(a.titel)+'</b> '+(past?'war '+esc(relDay(a.datum))+'. Jetzt abschließen':esc(relDay(a.datum))+' · '+n+' Flasche'+(n===1?'':'n'))+' ›</button>';
+  }).join('');
+}
+
+/* Anlass-Ansicht */
+function viewAnlass(){
+  var a=anById(S.anl);if(!a)return '';
+  var items=anItems(a.id),open=a.status==='geplant';
+  var norm=items.filter(function(x){return x.f.rolle!=='reserve'});
+  var h='<div class="scroll"><button class="back" data-act="anback">‹ Zurück</button>';
+  h+='<h2 class="d-h1" style="margin-top:14px">'+esc(a.titel)+'</h2>';
+  var kv=[['Datum',wdTxt(a.datum)]];
+  if(a.zeit_start||a.zeit_haupt)kv.push(['Uhrzeit',(a.zeit_start?'Anstoßen '+hm(a.zeit_start):'')+(a.zeit_start&&a.zeit_haupt?', ':'')+(a.zeit_haupt?'Hauptgang '+hm(a.zeit_haupt):'')]);
+  if(a.personen)kv.push(['Personen',a.personen+(a.fahrer?' ('+a.fahrer+' Fahrer)':'')]);
+  if(a.speise)kv.push(['Speise',a.speise]);
+  kv.push(['Kühlen',(a.kuehlung||'Kühlschrank')+(coolTemp(a)!=null?', '+fmtT(coolTemp(a)):'')]);
+  kv.push(['Status',open?'geplant':'abgeschlossen']);
+  h+='<div style="margin-top:12px;border-top:1px solid var(--hair)">'+kv.map(function(x){return '<div class="kv"><div>'+esc(x[0])+'</div><div>'+esc(x[1])+'</div></div>'}).join('')+(a.notiz?'<div class="kv"><div>Notiz</div><div style="font-weight:400">'+esc(a.notiz)+'</div></div>':'')+'</div>';
+  if(open){
+    h+=mengeHtml(a,items);
+    var ow=orderWarn(norm);
+    if(ow.length)h+='<div class="warn"><b>Reihenfolge:</b> '+ow.map(esc).join('; ')+'</div>';
+  }
+  h+='<div class="sec">Weine in Servierfolge'+(open&&items.length>1?' (Pfeile zum Umsortieren, antippen zum Bearbeiten)':'')+'</div>';
+  if(!items.length)h+='<div class="empty" style="padding:18px 0">Noch keine Flaschen.</div>';
+  var ni=0;
+  items.forEach(function(x,i){
+    var r=x.f,w=x.r,resv=r.rolle==='reserve',drunk=isDrunk(w);
+    var nr=resv?'R':(ROM[ni++]||ni);
+    var warn=open&&!drunk?wWarn(w,a):[];
+    var res='';
+    if(!open){res=r.ergebnis==='getrunken'?'getrunken'+(w.eigene_bewertung!=null?' · '+w.eigene_bewertung+' P.':''):r.ergebnis==='zurueck'?'zurück':'–';if(r.favorit)res+=' · 🏆'}
+    h+='<div class="ai"><div class="nr">'+nr+'</div><div style="min-width:0" data-act="anf" data-id="'+r.id+'"><div class="name" style="font-size:15px;white-space:normal"><b class="jg">'+esc(w.jahrgang||'NV')+'</b>'+esc(w.produzent)+'</div><div class="prod" style="white-space:normal">'+esc(w.weinname||'')+(w.region?' · '+esc(w.region):'')+'</div><div class="g">'+(resv?'<b>Reserve</b> · ':'')+esc(r.gang||'ohne Gang')+' · '+esc(r.servier_temp||defTemp(w))+' °C'+(w.dekantierzeit?' · dekantieren '+esc(w.dekantierzeit):'')+' · ID '+w.id+'</div>'+(res?'<div class="g" style="color:var(--ink);font-weight:600">'+esc(res)+'</div>':'')+(drunk&&open?'<div class="g" style="color:var(--warn)">schon ausgetrunken</div>':'')+(warn.length?'<div class="g" style="color:var(--warn)">⚠ '+warn.map(esc).join(' · ')+'</div>':'')+'</div><div class="num"><b>'+esc(drunk?'–':(w.position||'–'))+'</b><span>'+eur2(num(w.aktueller_wert))+'</span>'+(open&&items.length>1?'<div class="mv"><button data-act="anmv" data-id="'+r.id+'" data-v="-1" aria-label="nach oben"'+(i===0?' disabled':'')+'>▲</button><button data-act="anmv" data-id="'+r.id+'" data-v="1" aria-label="nach unten"'+(i===items.length-1?' disabled':'')+'>▼</button></div>':'')+'</div></div>';
+  });
+  if(open)h+='<button class="ev add" data-act="anadd">+ Flasche hinzufügen</button>';
+  if(open){
+    h+='<div class="dsec">Zeitplan</div>';
+    var st=planSteps(a);
+    if(!st)h+='<div class="sub" style="font-size:13px;color:var(--muted);margin-top:6px">Uhrzeit für Anstoßen und Hauptgang unter „Bearbeiten“ eintragen, dann rechnet die App den Zeitplan.</div>';
+    else if(!st.length)h+='<div class="sub" style="font-size:13px;color:var(--muted);margin-top:6px">Noch keine Schritte.</div>';
+    else{
+      var cur=null;
+      st.forEach(function(s){
+        var day=s.m<0?'Vortag, '+wdTxt(prevDay(a.datum)):wdTxt(a.datum);
+        if(day!==cur){h+='<div class="day">'+esc(day)+'</div>';cur=day}
+        h+='<div class="st'+(s.serve?' sv':'')+'" data-act="anstep" data-k="'+esc(s.k)+'"><div class="h">'+fmtMin(s.m)+'</div><div><div class="w"><span class="ic">'+s.ic+'</span>'+esc(s.w)+'</div>'+(s.d||s.adj?'<div class="d">'+esc(s.d||'')+(s.adj?(s.d?' · ':'')+'Zeit angepasst':'')+'</div>':'')+'</div></div>';
+      });
+      h+='<div class="sub" style="font-size:12px;color:var(--muted);margin-top:8px">Richtwerte: Lager ca. '+LAGER_T+' °C, Kühlschrank '+fmtT(num(a.kuehlschrank_temp)!=null?num(a.kuehlschrank_temp):6)+'. Schritt antippen, um die Zeit zu verschieben.</div>';
+      h+='<button class="btn" style="width:100%;margin-top:10px" data-act="anics">📅 Erinnerungen in den Kalender</button>';
+    }
+  }
+  h+='<div class="dsec">Weinkarte</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">';
+  h+='<button class="btn" data-act="ancopy">Weinkarte anfragen</button>';
+  h+=a.weinkarte_pfad?'<button class="btn" data-act="anpdfopen">Weinkarte öffnen</button>':'<label class="btn lbtn">PDF hinzufügen<input id="an-pdf" type="file" accept="application/pdf" style="display:none"></label>';
+  h+='</div>';
+  if(a.weinkarte_pfad)h+='<label class="sub lnk" style="display:block;font-size:12px;color:var(--muted);margin-top:6px">PDF ersetzen<input id="an-pdf" type="file" accept="application/pdf" style="display:none"></label>';
+  h+='<div class="sub" style="font-size:12px;color:var(--muted);margin-top:6px">„Weinkarte anfragen“ kopiert Anlass und Weine als Text. Im Chat einfügen, Claude baut die Karte.</div>';
+  h+='</div>';
+  h+='<div class="actions" style="grid-template-columns:1fr'+(open?' 1.4fr':'')+'"><button class="btn" data-act="anedit">Bearbeiten</button>'+(open?'<button class="btn pri" data-act="anclose"'+(items.length?'':' disabled')+'>Anlass abschließen</button>':'')+'</div>';
+  return h;
+}
+function prevDay(ds){var p=ds.split('-');return ymd(new Date(+p[0],+p[1]-1,+p[2]-1))}
+
+/* Sheets */
+function anSheet(sh){
+  var a=anById(sh.aid||S.anl);
+  var x,h;
+  if(sh.type==='anedit'){
+    var e=sh.neu?{titel:'',datum:ymd(new Date()),kuehlung:'Kühlschrank',kuehlschrank_temp:6,fahrer:0}:a;if(!e)return '';
+    var ku=e.kuehlung||'Kühlschrank';
+    h='<div class="ov"><form class="sheet" data-form="anedit" autocomplete="off"><h2>'+(sh.neu?'Neuer Anlass':'Anlass bearbeiten')+'</h2>';
+    h+='<label>Titel<input id="f-titel" type="text" value="'+esc(e.titel||'')+'" placeholder="z. B. Weihnachtsprobe"></label>';
+    h+='<label>Datum<input id="f-datum" type="date" value="'+esc(e.datum||'')+'"></label>';
+    h+='<div class="two" style="grid-template-columns:1fr 1fr"><label>Anstoßen<input id="f-zs" type="time" value="'+esc(hm(e.zeit_start))+'"></label><label>Hauptgang<input id="f-zh" type="time" value="'+esc(hm(e.zeit_haupt))+'"></label></div>';
+    h+='<div class="two" style="grid-template-columns:1fr 1fr"><label>Personen<input id="f-pers" type="number" inputmode="numeric" min="0" value="'+(e.personen!=null?e.personen:'')+'"></label><label>davon Fahrer<input id="f-fahr" type="number" inputmode="numeric" min="0" value="'+(e.fahrer!=null?e.fahrer:0)+'"></label></div>';
+    h+='<label>Speise<input id="f-speise" type="text" value="'+esc(e.speise||'')+'" placeholder="z. B. Rinderfilet vom Grill"></label>';
+    h+='<label>Kühlen</label><input id="f-kuehl" type="hidden" value="'+esc(ku)+'"><div class="quick">'+['Kühlschrank','Draußen'].map(function(k){return '<button type="button" data-act="kuehlpick" data-v="'+k+'" class="'+(ku===k?'on':'')+'">'+k+'</button>'}).join('')+'</div>';
+    h+='<div class="two" style="grid-template-columns:1fr 1fr"><label>Kühlschrank °C<input id="f-kt" type="text" inputmode="decimal" value="'+esc(e.kuehlschrank_temp!=null?String(e.kuehlschrank_temp).replace('.',','):'6')+'"></label><label>Draußen °C<input id="f-at" type="text" inputmode="decimal" value="'+esc(e.aussen_temp!=null?String(e.aussen_temp).replace('.',','):'')+'" placeholder="z. B. 3"></label></div>';
+    h+='<label>Notiz<textarea id="f-anotiz" rows="2">'+esc(e.notiz||'')+'</textarea></label>';
+    h+='<p class="info">Unter 0 °C draußen erinnert der Zeitplan ans pünktliche Hereinholen.</p>';
+    h+='<div class="err" id="f-err" style="display:none"></div><div class="btns"><button type="button" class="btn" data-act="closesheet">Abbrechen</button><button type="submit" class="btn pri" id="f-ok">Speichern</button></div>';
+    if(!sh.neu)h+='<button type="button" class="btn del" data-act="andel" style="width:100%;margin-top:10px">'+(sh.del?'Wirklich löschen? Nochmals tippen':'Anlass löschen')+'</button><p class="info">Löschen gibt alle Flaschen frei. An den Weinen ändert sich nichts.</p>';
+    return h+'</form></div>';
+  }
+  if(!a)return '';
+  if(sh.type==='anadd'){
+    var q=fold(S.anq);
+    var gs=groups(function(r){return !isDrunk(r)&&!isLief(r)});
+    gs=gs.filter(function(g){return bestFree(g.rows)});
+    var list;
+    if(q)list=gs.filter(function(g){return match(g,S.anq)});
+    else list=gs.filter(function(g){return g.ring==='Rosa'||g.ring==='Grün'});
+    list=sortGroups(list,q?'name':'trinkende').slice(0,40);
+    h='<div class="ov"><div class="sheet"><h2>Flasche hinzufügen</h2><div class="sub">'+esc(a.titel)+'</div><label class="search" style="margin-top:12px"><input id="anq" type="search" placeholder="Wein, Produzent oder ID" value="'+esc(S.anq)+'" autocomplete="off"></label>';
+    h+='<div class="sub" style="font-size:12px;margin-top:8px">'+(q?list.length+' Treffer':'Vorschläge: Rosa und Grün')+'. Vorgeschlagen wird die erreichbarste freie Flasche.</div><div class="rl">';
+    list.forEach(function(g){var b=bestFree(g.rows);var w=wWarn(b,a);
+      h+='<div class="it" data-act="anaddpick" data-id="'+b.id+'"><div style="font-size:13px;color:var(--muted)">ID '+b.id+'</div><div style="min-width:0"><div class="name" style="font-size:15px;white-space:normal"><b class="jg">'+esc(g.jg)+'</b>'+esc(g.p.produzent)+'</div><div class="prod" style="white-space:normal">'+esc(g.name)+'</div>'+(w.length?'<div class="prod" style="color:var(--warn);white-space:normal">⚠ '+w.map(esc).join(' · ')+'</div>':'')+'</div><div style="text-align:right;font-size:13px"><b>'+esc(b.position||'–')+'</b><br><span style="color:var(--muted)">'+(g.n>1?g.n+' ×':'')+'</span></div></div>';
+    });
+    if(!list.length)h+='<div class="empty" style="padding:16px 0">Keine freie Flasche gefunden.</div>';
+    return h+'</div><div class="btns" style="grid-template-columns:1fr"><button type="button" class="btn" data-act="closesheet">Fertig</button></div></div></div>';
+  }
+  if(sh.type==='anf'){
+    var f=S.af.filter(function(y){return y.id===sh.fid})[0];if(!f)return '';var r=rowById(f.wein_id);if(!r)return '';
+    var cg=f.gang||'',ww=a.status==='geplant'?wWarn(r,a):[];
+    var grp=S.rows.filter(function(y){return !isDrunk(y)&&keyOf(y)===keyOf(r)});
+    h='<div class="ov"><form class="sheet" data-form="anf" autocomplete="off"><h2>'+esc(shortN(r))+'</h2><div class="sub">'+esc(longN(r))+', ID '+r.id+', '+esc(r.position||'–')+'</div>';
+    if(ww.length)h+='<div class="warn">⚠ '+ww.map(esc).join(' · ')+'</div>';
+    h+='<label>Gang</label><input id="f-gang" type="hidden" value="'+esc(cg)+'"><div class="quick">'+GAENGE.map(function(x){return '<button type="button" data-act="gangpick" data-v="'+x+'" class="'+(cg===x?'on':'')+'">'+x+'</button>'}).join('')+'</div>';
+    h+='<div class="two" style="grid-template-columns:1fr 1fr"><label>Serviertemperatur °C<input id="f-temp" type="text" value="'+esc(f.servier_temp||'')+'" placeholder="'+esc(defTemp(r))+'"></label><label>Dekantieren<input id="f-dek" type="text" value="'+esc(r.dekantierzeit||'')+'" placeholder="z. B. 30min, 1h, 0h"></label></div>';
+    h+='<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px"><input id="f-dekall" type="checkbox" style="width:22px;height:22px;margin:0;flex:none"> Dekantierzeit in der Datenbank speichern (für '+(grp.length>1?'alle '+grp.length+' Flaschen':'diese Flasche')+' dieses Weins)</label>';
+    h+='<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px"><input id="f-res" type="checkbox" style="width:22px;height:22px;margin:0;flex:none"'+(f.rolle==='reserve'?' checked':'')+'> Reserve (nur bereithalten, z. B. bei Kork)</label>';
+    h+='<p class="info">Serviertemperatur leer = Vorschlag nach Weinart ('+esc(defTemp(r)||'–')+' °C).</p>';
+    h+='<div class="err" id="f-err" style="display:none"></div><div class="btns"><button type="button" class="btn" data-act="closesheet">Abbrechen</button><button type="submit" class="btn pri" id="f-ok">Speichern</button></div>';
+    h+='<div class="btns"><button type="button" class="btn" data-act="open" data-k="'+esc(keyOf(r))+'">Wein öffnen</button>'+(a.status==='geplant'?'<button type="button" class="btn del" data-act="anrm" data-id="'+f.id+'">Aus Anlass entfernen</button>':'')+'</div>';
+    return h+'</form></div>';
+  }
+  if(sh.type==='anstep'){
+    var s=(planSteps(a)||[]).filter(function(y){return y.k===sh.k})[0];if(!s)return '';
+    h='<div class="ov"><form class="sheet" data-form="anstep" autocomplete="off"><h2>Zeit verschieben</h2><div class="sub">'+s.ic+' '+esc(s.w)+(s.m<0?' (Vortag)':'')+'</div>';
+    h+='<label>Uhrzeit<input id="f-time" type="time" value="'+fmtMin(s.m)+'"></label>';
+    h+='<div class="err" id="f-err" style="display:none"></div><div class="btns"><button type="button" class="btn" data-act="'+(s.adj?'anstepreset':'closesheet')+'">'+(s.adj?'Berechnete Zeit':'Abbrechen')+'</button><button type="submit" class="btn pri" id="f-ok">Speichern</button></div></form></div>';
+    return h;
+  }
+  if(sh.type==='anclose'){
+    var items=anItems(a.id);
+    h='<div class="ov"><form class="sheet" data-form="anclose" autocomplete="off"><h2>Anlass abschließen</h2><div class="sub">'+esc(a.titel)+', '+esc(wdTxt(a.datum))+'</div>';
+    h+='<label>Trinkdatum für alle getrunkenen<input id="f-cdate" type="date" value="'+esc(a.datum)+'"></label>';
+    items.forEach(function(x){
+      var drunk=isDrunk(x.r),def=x.f.rolle==='reserve'?'zurueck':'getrunken';
+      h+='<div class="chk"><div class="cr"><div style="min-width:0"><div class="name" style="font-size:14px;white-space:normal"><b class="jg">'+esc(x.r.jahrgang||'NV')+'</b>'+esc(x.r.produzent)+'</div><div class="prod">'+esc(x.r.weinname||'')+' · '+(drunk?'schon ausgetrunken':esc(x.r.position||'–'))+' · ID '+x.r.id+(x.f.rolle==='reserve'?' · Reserve':'')+'</div></div>';
+      if(drunk)h+='<input type="hidden" id="erg-'+x.f.id+'" value="getrunken"></div>';
+      else h+='<input type="hidden" id="erg-'+x.f.id+'" value="'+def+'"><div class="seg"><button type="button" data-act="seg" data-id="'+x.f.id+'" data-v="getrunken" class="'+(def==='getrunken'?'on':'')+'">getrunken</button><button type="button" data-act="seg" data-id="'+x.f.id+'" data-v="zurueck" class="'+(def==='zurueck'?'on':'')+'">zurück</button></div></div>';
+      h+='<div class="cx" id="cx-'+x.f.id+'"'+(def==='getrunken'||drunk?'':' style="display:none"')+'>'+(drunk?'':'<div class="two" style="grid-template-columns:90px 1fr"><input id="pts-'+x.f.id+'" type="number" inputmode="numeric" min="0" max="100" placeholder="Punkte"><input id="note-'+x.f.id+'" type="text" placeholder="Notiz"></div>')+'<button type="button" class="fav'+(x.f.favorit?' on':'')+'" data-act="fav" data-id="'+x.f.id+'">🏆 Gäste-Favorit</button></div></div>';
+    });
+    h+='<input type="hidden" id="f-fav" value="">';
+    h+='<p class="info">Getrunkene Flaschen wechseln auf GETRUNKEN, ihr Ring entfällt. „Zurück“ gibt die Flasche frei, sie bleibt an ihrer Position. Punkte und Notiz sind freiwillig und später im Reiter Getrunken änderbar.</p>';
+    h+='<div class="err" id="f-err" style="display:none"></div><div class="btns"><button type="button" class="btn" data-act="closesheet">Abbrechen</button><button type="submit" class="btn pri" id="f-ok">Abschließen</button></div></form></div>';
+    return h;
+  }
+  if(sh.type==='ankarte'){
+    return '<div class="ov"><div class="sheet"><h2>Weinkarte anfragen</h2><p class="info">Text markieren, kopieren und im Chat einfügen.</p><textarea id="f-karte" rows="12" readonly style="display:block;width:100%;margin-top:8px;padding:10px;border:1px solid var(--field);border-radius:10px;font-size:14px">'+esc(karteText(a))+'</textarea><div class="btns" style="grid-template-columns:1fr"><button type="button" class="btn" data-act="closesheet">Schließen</button></div></div></div>';
+  }
+  return '';
+}
+function reserveSheet(){
+  var r=selRow();if(!r)return '';
+  var ol=anOpenList(),cur=S.sheet.aid||(ol[0]&&ol[0].id),a=anById(cur);
+  var h='<div class="ov"><form class="sheet" data-form="reserve" autocomplete="off"><h2>Für Anlass reservieren</h2><div class="sub">'+esc(longN(r))+', ID '+r.id+', '+esc(r.position||'–')+'</div>';
+  if(!ol.length)return h+'<p class="info">Noch kein geplanter Anlass.</p><div class="btns"><button type="button" class="btn" data-act="closesheet">Abbrechen</button><button type="button" class="btn pri" data-act="annew">Neuer Anlass</button></div></form></div>';
+  h+='<label>Anlass</label><input id="f-an" type="hidden" value="'+cur+'"><div class="quick">'+ol.map(function(x){return '<button type="button" data-act="anpick" data-v="'+x.id+'" class="'+(x.id===cur?'on':'')+'">'+esc(x.titel)+' '+dm(x.datum)+'</button>'}).join('')+'</div>';
+  var cg=defGang(r);
+  h+='<label>Gang</label><input id="f-gang" type="hidden" value="'+cg+'"><div class="quick">'+GAENGE.map(function(x){return '<button type="button" data-act="gangpick" data-v="'+x+'" class="'+(cg===x?'on':'')+'">'+x+'</button>'}).join('')+'</div>';
+  h+='<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px"><input id="f-res" type="checkbox" style="width:22px;height:22px;margin:0;flex:none"> Reserve (nur bereithalten, z. B. bei Kork)</label>';
+  var w=wWarn(r,a);if(w.length)h+='<div class="warn">⚠ '+w.map(esc).join(' · ')+'</div>';
+  var b=bestFree(S.rows.filter(function(x){return keyOf(x)===keyOf(r)}));
+  if(b&&b.id!==r.id)h+='<p class="info">Leichter erreichbar wäre ID '+b.id+' ('+esc(b.position)+'). Andere Flasche im Detail wählen, um sie zu nehmen.</p>';
+  h+='<div class="err" id="f-err" style="display:none"></div><div class="btns"><button type="button" class="btn" data-act="closesheet">Abbrechen</button><button type="submit" class="btn pri" id="f-ok">Reservieren</button></div></form></div>';
+  return h;
+}
+
+/* Speichern */
+function dbErr(res){if(res&&res.error)throw new Error(res.error.message);return res.data}
+function patchAn(row){for(var i=0;i<S.an.length;i++)if(S.an[i].id===row.id){S.an[i]=row;return}S.an.push(row)}
+function patchAf(row){for(var i=0;i<S.af.length;i++)if(S.af[i].id===row.id){S.af[i]=row;return}S.af.push(row)}
+function numIn(id){var v=$(id);v=v?v.value.trim().replace(',','.'):'';if(v==='')return null;var n=parseFloat(v);return isFinite(n)?n:NaN}
+function addBottle(a,r,gang,rolle){
+  var other=resOf(r.id);if(other)return Promise.reject(new Error('ID '+r.id+' ist schon für „'+other.a.titel+'“ reserviert.'));
+  var mx=anFl(a.id).reduce(function(m,f){return Math.max(m,f.reihenfolge)},0);
+  return sb.from('anlass_flaschen').insert({anlass_id:a.id,wein_id:r.id,reihenfolge:mx+1,gang:gang||defGang(r),rolle:rolle||'normal'}).select().single().then(function(res){var d=dbErr(res);patchAf(d);return d});
+}
+function anSubmit(type){
+  var b=$('#f-ok');if(b){b.disabled=true;b.textContent='Speichert …'}
+  var sh=S.sheet,a=anById(sh.aid||S.anl);
+  function fail(e){showErr('Fehler: '+(e&&e.message||e))}
+  if(type==='anedit'){
+    var o={titel:$('#f-titel').value.trim(),datum:$('#f-datum').value,zeit_start:$('#f-zs').value||null,zeit_haupt:$('#f-zh').value||null,speise:$('#f-speise').value.trim()||null,notiz:$('#f-anotiz').value.trim()||null,kuehlung:$('#f-kuehl').value||'Kühlschrank'};
+    if(!o.titel)return showErr('Bitte einen Titel angeben.');
+    if(!o.datum)return showErr('Bitte ein Datum angeben.');
+    var pe=$('#f-pers').value.trim(),fa=$('#f-fahr').value.trim();
+    o.personen=pe===''?null:parseInt(pe,10);o.fahrer=fa===''?0:parseInt(fa,10);
+    if((o.personen!=null&&!(o.personen>=0))||!(o.fahrer>=0))return showErr('Personen und Fahrer: ganze Zahlen.');
+    if(o.personen!=null&&o.fahrer>o.personen)return showErr('Mehr Fahrer als Personen.');
+    var kt=numIn('#f-kt'),at=numIn('#f-at');
+    if(isNaN(kt)||isNaN(at))return showErr('Temperatur: Zahl, z. B. 6 oder -2,5.');
+    o.kuehlschrank_temp=kt==null?6:kt;o.aussen_temp=at;
+    if(o.kuehlung==='Draußen'&&at==null)return showErr('Bei „Draußen“ bitte die Außentemperatur eintragen.');
+    var p=sh.neu?sb.from('anlaesse').insert(o).select().single():sb.from('anlaesse').update(o).eq('id',a.id).select().single();
+    return p.then(function(res){var d=dbErr(res);patchAn(d);var rid=sh.rid;S.sheet=null;
+      if(sh.neu&&rid){var r=rowById(rid);if(r){return addBottle(d,r).then(function(){toast('Anlass angelegt, ID '+rid+' reserviert')})}}
+      if(sh.neu){S.anl=d.id;S.detail=null}
+      toast(sh.neu?'Anlass angelegt':'Gespeichert');
+    }).catch(fail);
+  }
+  if(type==='anf'){
+    var f=S.af.filter(function(y){return y.id===sh.fid})[0],r=rowById(f.wein_id);
+    var u={gang:$('#f-gang').value||null,servier_temp:$('#f-temp').value.trim()||null,rolle:$('#f-res').checked?'reserve':'normal'};
+    var dk=$('#f-dek').value.trim(),dkOld=String(r.dekantierzeit||'').trim(),dkAll=$('#f-dekall').checked;
+    if(dk!==dkOld&&!dkAll)return showErr('Dekantierzeit geändert: bitte das Häkchen „in der Datenbank speichern“ setzen oder den alten Wert lassen.');
+    if(dk&&dekMin(dk)==null)return showErr('Dekantierzeit nicht lesbar. Beispiele: 30min, 1h, 1.5h, 0h.');
+    return sb.from('anlass_flaschen').update(u).eq('id',f.id).select().single().then(function(res){
+      patchAf(dbErr(res));
+      if(dk===dkOld||!dkAll){S.sheet=null;toast('Gespeichert');return}
+      var ids=S.rows.filter(function(y){return !isDrunk(y)&&keyOf(y)===keyOf(r)}).map(function(y){return y.id});
+      return sb.from('weine').update({dekantierzeit:dk||null}).in('id',ids).select().then(function(r2){(dbErr(r2)||[]).forEach(patchLocal);S.sheet=null;toast('Gespeichert, Dekantierzeit für '+ids.length+' Flasche'+(ids.length>1?'n':''))});
+    }).catch(fail);
+  }
+  if(type==='reserve'){
+    var ra=anById(parseInt($('#f-an').value,10)),rr=selRow();
+    if(!ra)return showErr('Bitte einen Anlass wählen.');
+    return addBottle(ra,rr,$('#f-gang').value,$('#f-res').checked?'reserve':'normal').then(function(){S.sheet=null;toast('ID '+rr.id+' reserviert für „'+ra.titel+'“')}).catch(fail);
+  }
+  if(type==='anstep'){
+    var s=(planSteps(a)||[]).filter(function(y){return y.k===sh.k})[0],tv=$('#f-time').value;
+    if(!tv)return showErr('Bitte eine Uhrzeit angeben.');
+    var ov=Object.assign({},a.zeitplan_anpassung||{});ov[sh.k]=tv+(s&&s.m<0?'|v':'');
+    return sb.from('anlaesse').update({zeitplan_anpassung:ov}).eq('id',a.id).select().single().then(function(res){patchAn(dbErr(res));S.sheet=null;toast('Zeit angepasst')}).catch(fail);
+  }
+  if(type==='anclose'){
+    var items=anItems(a.id),cd=$('#f-cdate').value,fav=$('#f-fav').value,jobs=[],afu=[];
+    if(!cd)return showErr('Bitte ein Datum angeben.');
+    for(var i=0;i<items.length;i++){
+      var x=items[i],erg=$('#erg-'+x.f.id).value,drunk=isDrunk(x.r);
+      if(erg==='getrunken'&&!drunk){
+        var pt=$('#pts-'+x.f.id).value.trim(),pv=null;
+        if(pt!==''){pv=parseInt(pt,10);if(!(pv>=0&&pv<=100))return showErr('Punkte bei '+shortN(x.r)+': 0 bis 100.')}
+        jobs.push({id:x.r.id,u:{position:'GETRUNKEN',ring:null,getrunken_am:cd,eigene_bewertung:pv,genuss_notiz:$('#note-'+x.f.id).value.trim()||null}});
+      }
+      afu.push({id:x.f.id,u:{ergebnis:erg,favorit:String(x.f.id)===fav}});
+    }
+    return Promise.all(jobs.map(function(j){return sb.from('weine').update(j.u).eq('id',j.id).select().single()})).then(function(rs){
+      rs.forEach(function(res){patchLocal(dbErr(res))});
+      return Promise.all(afu.map(function(j){return sb.from('anlass_flaschen').update(j.u).eq('id',j.id).select().single()}));
+    }).then(function(rs){
+      rs.forEach(function(res){patchAf(dbErr(res))});
+      return sb.from('anlaesse').update({status:'abgeschlossen',abgeschlossen_am:new Date().toISOString()}).eq('id',a.id).select().single();
+    }).then(function(res){patchAn(dbErr(res));S.sheet=null;toast('Abgeschlossen: '+jobs.length+' Flasche'+(jobs.length===1?'':'n')+' ausgetrunken')}).catch(function(e){showErr('Fehler: '+(e&&e.message||e)+'. Bitte „Neu laden“ und den Stand prüfen.')});
+  }
+}
+function openUrlLater(){var w=null;try{w=window.open('','_blank')}catch(e){}return function(url){if(w&&!w.closed){w.location.href=url}else{location.href=url}}}
+function anIcs(a){
+  var st=planSteps(a);if(!st||!st.length)return toast('Kein Zeitplan vorhanden');
+  var go=openUrlLater(),path='kalender/anlass-'+a.id+'.ics',blob=new Blob([icsText(a,st)],{type:'text/calendar'});
+  sb.storage.from('weinkarten').upload(path,blob,{upsert:true,contentType:'text/calendar'}).then(function(res){
+    if(res.error)throw new Error(res.error.message);
+    return sb.storage.from('weinkarten').createSignedUrl(path,600);
+  }).then(function(res){if(res.error)throw new Error(res.error.message);go(res.data.signedUrl)}).catch(function(e){toast('Kalender fehlgeschlagen: '+(e&&e.message||e))});
+}
+function anPdfOpen(a){
+  var go=openUrlLater();
+  sb.storage.from('weinkarten').createSignedUrl(a.weinkarte_pfad,3600).then(function(res){if(res.error)throw new Error(res.error.message);go(res.data.signedUrl)}).catch(function(e){toast('Öffnen fehlgeschlagen: '+(e&&e.message||e))});
+}
+function anPdfUpload(a,file){
+  if(!file)return;
+  if(file.type&&file.type!=='application/pdf')return toast('Bitte ein PDF wählen');
+  var name=String(file.name||'weinkarte.pdf').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_');
+  var path='anlass-'+a.id+'/'+name;
+  toast('Lädt hoch …');
+  sb.storage.from('weinkarten').upload(path,file,{upsert:true,contentType:'application/pdf'}).then(function(res){
+    if(res.error)throw new Error(res.error.message);
+    return sb.from('anlaesse').update({weinkarte_pfad:path}).eq('id',a.id).select().single();
+  }).then(function(res){patchAn(dbErr(res));toast('Weinkarte gespeichert')}).catch(function(e){toast('Hochladen fehlgeschlagen: '+(e&&e.message||e))});
+}
+function anCopy(a){
+  var t=karteText(a);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Text kopiert. Im Chat einfügen.')},function(){S.sheet={type:'ankarte'};render()})}
+  else{S.sheet={type:'ankarte'};render()}
+}
+function anClick(a,t,v){
+  var id=parseInt(t.getAttribute('data-id'),10);
+  if(a==='anopen'){S.anl=id;S.detail=null;render();return true}
+  if(a==='anback'){S.anl=null;render();return true}
+  if(a==='annew'){var rid=S.sheet&&S.sheet.type==='reserve'?S.sel:null;S.sheet={type:'anedit',neu:true,rid:rid};render();var ft=$('#f-titel');if(ft)ft.focus();return true}
+  if(a==='anedit'){S.sheet={type:'anedit'};render();return true}
+  if(a==='andel'){
+    if(!S.sheet.del){S.sheet.del=true;render();return true}
+    var an=anById(S.anl);
+    sb.from('anlaesse').delete().eq('id',an.id).then(function(res){dbErr(res);S.an=S.an.filter(function(x){return x.id!==an.id});S.af=S.af.filter(function(x){return x.anlass_id!==an.id});S.sheet=null;S.anl=null;toast('Anlass gelöscht')}).catch(function(e){showErr('Fehler: '+e.message)});
+    return true;
+  }
+  if(a==='anadd'){S.anq='';S.sheet={type:'anadd'};render();return true}
+  if(a==='anaddpick'){var r=rowById(id),an2=anById(S.anl);addBottle(an2,r).then(function(){var w=wWarn(r,an2);toast('Hinzugefügt: '+shortN(r)+(w.length?' (Hinweis: '+w.join(', ')+')':''))}).catch(function(e){toast(e.message)});return true}
+  if(a==='anf'){S.sheet={type:'anf',fid:id};render();return true}
+  if(a==='anrm'){var f=S.af.filter(function(x){return x.id===id})[0];sb.from('anlass_flaschen').delete().eq('id',id).then(function(res){dbErr(res);S.af=S.af.filter(function(x){return x.id!==id});S.sheet=null;toast('Entfernt, Flasche ist wieder frei'+(f?' (ID '+f.wein_id+')':''))}).catch(function(e){toast('Fehler: '+e.message)});return true}
+  if(a==='anmv'){
+    var fl=anFl(S.anl),i=-1;fl.forEach(function(x,j){if(x.id===id)i=j});var k=i+parseInt(v,10);if(i<0||k<0||k>=fl.length)return true;
+    var tmp=fl[i];fl[i]=fl[k];fl[k]=tmp;
+    var ch=[];fl.forEach(function(x,j){if(x.reihenfolge!==j+1){x.reihenfolge=j+1;ch.push(x)}});render();
+    Promise.all(ch.map(function(x){return sb.from('anlass_flaschen').update({reihenfolge:x.reihenfolge}).eq('id',x.id).select().single()})).then(function(rs){rs.forEach(function(res){patchAf(dbErr(res))})}).catch(function(e){toast('Reihenfolge nicht gespeichert: '+e.message);load()});
+    return true;
+  }
+  if(a==='anstep'){S.sheet={type:'anstep',k:t.getAttribute('data-k')};render();return true}
+  if(a==='anstepreset'){var an3=anById(S.anl),ov=Object.assign({},an3.zeitplan_anpassung||{});delete ov[S.sheet.k];sb.from('anlaesse').update({zeitplan_anpassung:ov}).eq('id',an3.id).select().single().then(function(res){patchAn(dbErr(res));S.sheet=null;toast('Berechnete Zeit')}).catch(function(e){showErr('Fehler: '+e.message)});return true}
+  if(a==='anclose'){S.sheet={type:'anclose'};render();return true}
+  if(a==='anics'){anIcs(anById(S.anl));return true}
+  if(a==='ancopy'){anCopy(anById(S.anl));return true}
+  if(a==='anpdfopen'){anPdfOpen(anById(S.anl));return true}
+  if(a==='reserve'){S.sheet={type:'reserve'};render();return true}
+  if(a==='unreserve'){var x2=resOf(S.sel);if(!x2)return true;sb.from('anlass_flaschen').delete().eq('id',x2.f.id).then(function(res){dbErr(res);S.af=S.af.filter(function(x){return x.id!==x2.f.id});toast('Reservierung aufgehoben')}).catch(function(e){toast('Fehler: '+e.message)});return true}
+  if(a==='anpick'){S.sheet.aid=parseInt(v,10);render();return true}
+  if(a==='kuehlpick'){$('#f-kuehl').value=v;t.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===t)});return true}
+  if(a==='gangpick'){$('#f-gang').value=v;t.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===t)});return true}
+  if(a==='seg'){$('#erg-'+id).value=v;t.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===t)});var cx=$('#cx-'+id);if(cx)cx.style.display=v==='getrunken'?'':'none';if(v!=='getrunken'&&$('#f-fav').value===String(id)){$('#f-fav').value='';var fb=$('#cx-'+id+' .fav');if(fb)fb.classList.remove('on')}return true}
+  if(a==='fav'){var cur=$('#f-fav').value===String(id);$('#f-fav').value=cur?'':String(id);document.querySelectorAll('.fav').forEach(function(x){x.classList.toggle('on',!cur&&x===t)});return true}
+  return false;
 }
 
 /* ---------- Daten ---------- */
 function load(){
   S.loading=true;S.error='';render();
-  return sb.from('weine').select('*').order('id',{ascending:true}).limit(5000).then(function(res){
+  return Promise.all([sb.from('weine').select('*').order('id',{ascending:true}).limit(5000),sb.from('anlaesse').select('*').order('datum',{ascending:true}),sb.from('anlass_flaschen').select('*').order('id',{ascending:true}).limit(5000)]).then(function(rs){
+    var res=rs[0];
     if(res.error){S.error='Laden fehlgeschlagen: '+res.error.message;S.loading=false;render();return}
-    S.rows=res.data||[];S.loading=false;render();
+    S.rows=res.data||[];
+    if(rs[1].error||rs[2].error){S.an=[];S.af=[];S.anErr='Anlässe nicht geladen: '+(rs[1].error||rs[2].error).message}else{S.an=rs[1].data||[];S.af=rs[2].data||[];S.anErr=''}
+    if(S.anl&&!anById(S.anl))S.anl=null;
+    S.loading=false;render();
   },function(e){S.error='Laden fehlgeschlagen: '+(e&&e.message||e);S.loading=false;render()});
 }
 function patchLocal(row){
@@ -630,6 +1146,7 @@ function toast(t){S.toast=t;render();setTimeout(function(){S.toast='';render()},
 function showErr(msg){var e=$('#f-err');if(e){e.textContent=msg;e.style.display='block'}var b=$('#f-ok');if(b){b.disabled=false;b.textContent='Speichern'}}
 
 function submitSheet(type){
+  if(type==='reserve'||type.indexOf('an')===0)return anSubmit(type);
   var r=selRow(),g=detailGroup();
   if(type==='undo'){
     var b0=$('#f-ok');b0.disabled=true;b0.textContent='Speichert …';
@@ -737,6 +1254,7 @@ document.addEventListener('visibilitychange',function(){
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('[data-act]');if(!t)return;
   var a=t.getAttribute('data-act'),v=t.getAttribute('data-v');
+  if(anClick(a,t,v))return;
   if(a==='tab'){S.tab=v;S.q='';render();var sc=$('#sc');if(sc)sc.scrollTop=0}
   else if(a==='filter'){S.filter=v;render()}
   else if(a==='tfilter'){S.tfilter=v;render()}
@@ -759,7 +1277,7 @@ document.addEventListener('click',function(ev){
   else if(a==='legend'){S.sheet={type:'legend'};render()}
   else if(a==='genuss'){S.sheet={type:'genuss',id:parseInt(t.getAttribute('data-id'),10)};render()}
   else if(a==='ringpick'){var fr=$('#f-ring');if(fr)fr.value=v;t.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===t)})}
-  else if(a==='open'){S.detail=t.getAttribute('data-k');S.sel=null;render()}
+  else if(a==='open'){S.detail=t.getAttribute('data-k');S.sel=null;S.sheet=null;render()}
   else if(a==='back'){S.detail=null;S.sel=null;render()}
   else if(a==='sel'){S.sel=parseInt(t.getAttribute('data-id'),10);render()}
   else if(a==='sheet'){S.sheet={type:v};if(t.hasAttribute('data-ring'))S.sheet.ring=t.getAttribute('data-ring');render();if(v==='edit')return;var f=$('#f-pos')||$('#f-pts')||$('#f-wert');if(f)f.focus()}
@@ -773,6 +1291,10 @@ document.addEventListener('click',function(ev){
 });
 document.addEventListener('input',function(ev){
   if(ev.target.id==='q'){S.q=ev.target.value;render()}
+  else if(ev.target.id==='anq'){S.anq=ev.target.value;render()}
+});
+document.addEventListener('change',function(ev){
+  if(ev.target.id==='an-pdf'){var an=anById(S.anl);if(an)anPdfUpload(an,ev.target.files&&ev.target.files[0])}
 });
 document.addEventListener('submit',function(ev){
   ev.preventDefault();
