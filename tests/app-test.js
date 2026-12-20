@@ -90,7 +90,7 @@ let fails=0;function ok(c,m){console.log((c?'OK   ':'FAIL ')+m);if(!c)fails++}
   ok(!(await p.isVisible('text=Weiß oder Rosé nach Rot')),'Warnung nach Umsortieren weg');
   const plan=await p.textContent('#anv');
   ok(plan.includes('Weißwein 2024 in den Kühlschrank')&&plan.includes('15:4'),'Zeitplan: Weißwein in den Kühlschrank am Nachmittag');
-  ok(plan.includes('Rotwein Reserve 2020 in den Kühlschrank'),'Zeitplan: Rotwein kurz kühlen');
+  ok(!plan.includes('Rotwein Reserve 2020 in den Kühlschrank'),'Zeitplan: keine Kühlschritte unter 15 Minuten');
   await p.click('[data-act=anstep]:has-text("Weißwein 2024 in den Kühlschrank")');await p.fill('#f-time','15:00');await p.click('#f-ok');await p.waitForTimeout(300);
   ok(Object.values(T.anlaesse[0].zeitplan_anpassung).includes('15:00')&&(await p.isVisible('text=Zeit angepasst')),'Schritt verschoben');
   await p.click('[data-act=anics]');await p.waitForSelector('a.btn:has-text("In den Kalender")');const pop=ctx.waitForEvent('page');await p.click('a.btn:has-text("In den Kalender")');const pg=await pop;await p.waitForTimeout(300);
