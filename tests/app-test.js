@@ -97,6 +97,8 @@ let fails=0;function ok(c,m){console.log((c?'OK   ':'FAIL ')+m);if(!c)fails++}
   const ics=uploads['weinkarten/kalender/anlass-1.ics']||'';
   ok(ics.includes('BEGIN:VEVENT')&&ics.includes('TRIGGER:PT0M')&&ics.includes('DTSTART:'+TM.replace(/-/g,'')+'T150000'),'Kalenderdatei mit Alarm und angepasster Zeit');
   ok(pg.url().includes('/object/sign/weinkarten/kalender/anlass-1.ics'),'Kalender über signierte Adresse geöffnet');await pg.close();
+  await p.click('#anv [data-act=open][data-sel="4"]');ok(await p.isVisible('#dt .btl.on:has-text("ID 4")'),'Tipp auf Wein öffnet Wein-Detail mit der reservierten Flasche');
+  await p.click('#dt [data-act=back]');await p.click('#anv [data-act=anf][data-id="2"]');ok(await p.isVisible('text=Serviertemperatur'),'✎ öffnet Gang und Temperatur');await p.click('[data-act=closesheet]');
   await p.click('[data-act=anback]');await p.click('[data-act=tab][data-v=keller]');
   ok(await p.isVisible('.banner:has-text("Testprobe")'),'Banner im Keller');
   await p.click('[data-act=filter][data-v=res]');
