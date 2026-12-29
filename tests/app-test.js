@@ -132,6 +132,10 @@ let fails=0;function ok(c,m){console.log((c?'OK   ':'FAIL ')+m);if(!c)fails++}
   await p.click('[data-act=legend]');await p.click('.sheet h2');
   ok(await p.isVisible('.sheet'),'Tipp in die Legende schließt nicht');
   await p.click('.sheet .x');
+  await p.click('[data-act=tab][data-v=getrunken]');await p.click('.drow:has-text("Testgut E") .name');
+  ok(await p.isVisible('text=Neusiedlersee')&&await p.isVisible('text=Getrunken bearbeiten')&&!(await p.isVisible('.actions [data-v=drink]')),'Getrunken: Detail mit Weindaten, ohne Austrinken');
+  await p.click('[data-act=back]');
+  ok(await p.isVisible('.drow:has-text("Testgut E")'),'Zurück zur Getrunken-Liste');
     ok(errs.length===0,'keine JavaScript-Fehler '+errs.join(' | '));
   await b.close();console.log(fails?fails+' Fehler':'Alle Tests bestanden');process.exit(fails?1:0);
 })();
