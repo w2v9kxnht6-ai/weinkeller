@@ -125,6 +125,13 @@ let fails=0;function ok(c,m){console.log((c?'OK   ':'FAIL ')+m);if(!c)fails++}
   ok(await p.isVisible('.row:has-text("Testgut C")')&&!(await p.isVisible('.row:has-text("Testgut A")'))&&await p.isVisible('[data-act=bpclr]'),'Keller-Filter „Beste Phase“');
   await p.click('[data-act=bpclr]');
   ok(await p.isVisible('.row:has-text("Testgut A")'),'Keller-Filter „Beste Phase“ entfernt');
+  await p.click('[data-act=legend]');await p.click('.sheet .x');
+  ok(!(await p.isVisible('.sheet')),'Legende schließt über × oben');
+  await p.click('[data-act=legend]');await p.mouse.click(195,20);
+  ok(!(await p.isVisible('.sheet')),'Legende schließt bei Tipp daneben');
+  await p.click('[data-act=legend]');await p.click('.sheet h2');
+  ok(await p.isVisible('.sheet'),'Tipp in die Legende schließt nicht');
+  await p.click('.sheet .x');
     ok(errs.length===0,'keine JavaScript-Fehler '+errs.join(' | '));
   await b.close();console.log(fails?fails+' Fehler':'Alle Tests bestanden');process.exit(fails?1:0);
 })();

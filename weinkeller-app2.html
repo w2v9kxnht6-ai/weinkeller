@@ -87,6 +87,7 @@ h1{margin:0;font-weight:700;font-size:26px;line-height:1.1;letter-spacing:-.015e
 /* Sheet */
 .ov{position:fixed;inset:0;background:rgba(23,33,27,.5);z-index:40;display:flex;align-items:flex-end}
 .sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 24px)}
+.sheet .x{position:sticky;top:-22px;float:right;margin:-8px -8px 0 8px;width:44px;height:44px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:22px;line-height:1;color:var(--ink);z-index:1}
 .sheet h2{margin:0;font-weight:700;font-size:26px;letter-spacing:-.015em}
 .sheet .sub{margin-top:4px;font-size:14px;color:var(--muted)}
 .sheet label{display:block;margin-top:14px;font-size:13px;color:var(--muted)}
@@ -185,7 +186,7 @@ h1{margin:0;font-weight:700;font-size:26px;line-height:1.1;letter-spacing:-.015e
 <script>
 (function(){
 'use strict';
-var VERSION='v2.11.1 · 29.12.2026';
+var VERSION='v2.11.2 · 29.12.2026';
 var BUDGET=1500,BUDGET_MAX=1800;
 var ALLOW_SKIP=false; /* entfernen, sobald die Policy auf Login umgestellt ist */
 var SUPA_URL='https://cdxmdavnspgczenhgjmk.supabase.co';
@@ -555,10 +556,10 @@ function sheetHtml(){
   if(sh.type==='reserve')return reserveSheet();
   if(sh.type.indexOf('an')===0)return anSheet(sh);
   if(sh.type==='sort'){
-    return '<div class="ov"><div class="sheet"><h2>Sortieren</h2><div class="quick" style="margin-top:14px">'+SORTS.map(function(x,i){return '<button type="button" data-act="setsort" data-v="'+i+'" class="'+(S.sort===i?'on':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div><div class="btns" style="grid-template-columns:1fr"><button type="button" class="btn" data-act="closesheet">Schließen</button></div></div></div>';
+    return '<div class="ov" data-act="ovclose"><div class="sheet"><button type="button" class="x" data-act="closesheet" aria-label="Schließen">×</button><h2>Sortieren</h2><div class="quick" style="margin-top:14px">'+SORTS.map(function(x,i){return '<button type="button" data-act="setsort" data-v="'+i+'" class="'+(S.sort===i?'on':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div><div class="btns" style="grid-template-columns:1fr"><button type="button" class="btn" data-act="closesheet">Schließen</button></div></div></div>';
   }
   if(sh.type==='legend'){
-    var lh='<div class="ov"><div class="sheet"><h2>Legende</h2><div class="fsec">Ringe</div>';
+    var lh='<div class="ov" data-act="ovclose"><div class="sheet"><button type="button" class="x" data-act="closesheet" aria-label="Schließen">×</button><h2>Legende</h2><div class="fsec">Ringe</div>';
     [['Rosa','im laufenden Jahr trinken (auch überfällige Weine)'],['Grün','bis spätestens nächstes Jahr trinken'],['Blau','Highlight, Grund steht in der Notiz'],['kein Ring','normaler Lagerwein (die Mehrheit)']].forEach(function(x){lh+='<div class="kv"><div><span class="sq" style="background:'+(RC[x[0]]||'#7A857E')+'"></span> '+x[0]+'</div><div style="font-weight:400">'+x[1]+'</div></div>'});
     lh+='<div class="fsec">Beste Phase</div><div class="kv"><div><span class="tag bp" style="margin:0">◆ beste Phase</span></div><div style="font-weight:400">Ein Drittel bis vier Fünftel des Trinkfensters sind vorbei. Die App rechnet das selbst aus, nicht bei Rosa und Grün (die haben schon einen Ring). Nur so gut wie die eingetragenen Jahre.</div></div>';
     lh+='<div class="fsec">Balken</div><p class="info">Trinkfenster von '+AX0+' bis '+AX1+', senkrechte Linie = heute. Schraffiert = Fenster vorbei.</p><div class="fsec">Bewertungen</div>';
@@ -646,6 +647,7 @@ function loginHtml(){
 }
 
 var needLogin=true;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.sheet&&(S.sheet.type==='legend'||S.sheet.type==='sort')){S.sheet=null;render()}});
 function render(){
   var app=$('#app'),layer=$('#layer');
   if(needLogin&&!S.session){
@@ -1304,6 +1306,7 @@ document.addEventListener('click',function(ev){
   else if(a==='sel'){S.sel=parseInt(t.getAttribute('data-id'),10);render()}
   else if(a==='sheet'){S.sheet={type:v};if(t.hasAttribute('data-ring'))S.sheet.ring=t.getAttribute('data-ring');render();if(v==='edit')return;var f=$('#f-pos')||$('#f-pts')||$('#f-wert');if(f)f.focus()}
   else if(a==='closesheet'){S.sheet=null;render()}
+  else if(a==='ovclose'){if(ev.target===t){S.sheet=null;render()}}
   else if(a==='quickpos'){var i=$('#f-pos');if(i)i.value=v}
   else if(a==='logout'){sb.auth.signOut().then(function(){S.session=null;needLogin=true;render()})}
   else if(a==='skip'){needLogin=false;load()}
