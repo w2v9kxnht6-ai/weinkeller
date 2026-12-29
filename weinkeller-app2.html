@@ -185,7 +185,7 @@ h1{margin:0;font-weight:700;font-size:26px;line-height:1.1;letter-spacing:-.015e
 <script>
 (function(){
 'use strict';
-var VERSION='v2.11.0 · 29.12.2026';
+var VERSION='v2.11.1 · 29.12.2026';
 var BUDGET=1500,BUDGET_MAX=1800;
 var ALLOW_SKIP=false; /* entfernen, sobald die Policy auf Login umgestellt ist */
 var SUPA_URL='https://cdxmdavnspgczenhgjmk.supabase.co';
@@ -198,7 +198,7 @@ var NOWPCT=Math.min(100,Math.max(0,((YEAR+THIS.getMonth()/12)-AX0)/(AX1-AX0)*100
 var RC={Rosa:'#C73E75',Grün:'#2B7F47',Blau:'#3566C4'};
 var SORTS=[['trinkende','Trinkende'],['name','Name'],['position','Position'],['wert','Einzelwert'],['jahrgang','Jahrgang']];
 var SPECIAL=['Vor Regal','Linkes Regal','Rosaregal','OWC','LIEFERUNG'];
-var S={rows:[],session:null,tab:'keller',filter:'alle',sort:2,q:'',tfilter:'jetzt',gfilter:'getrunken',detail:null,sel:null,loading:true,error:'',sheet:null,toast:'',newVer:'',f:{art:[],land:[],region:[],reb:[],jg:[]},fsheet:false,regal:{mode:'ring',pos:''},dm:'n',dq:'',an:[],af:[],anl:null,anq:'',anErr:''};
+var S={rows:[],session:null,tab:'keller',filter:'alle',sort:2,q:'',tfilter:'jetzt',gfilter:'getrunken',detail:null,sel:null,loading:true,error:'',sheet:null,toast:'',newVer:'',f:{art:[],land:[],region:[],reb:[],jg:[]},bp:false,fsheet:false,regal:{mode:'ring',pos:''},dm:'n',dq:'',an:[],af:[],anl:null,anq:'',anErr:''};
 var FLAG={'Frankreich':'🇫🇷','Österreich':'🇦🇹','Italien':'🇮🇹','Spanien':'🇪🇸','Ungarn':'🇭🇺','Kroatien':'🇭🇷','Deutschland':'🇩🇪','Portugal':'🇵🇹','Slowenien':'🇸🇮','Schweiz':'🇨🇭','USA':'🇺🇸'};
 var ARTC={'Rotwein':'#A8324F','Weißwein':'#C9B458','Roséwein':'#E58FA8','Schaumwein':'#7FB6C9','Dessertwein':'#C98A3A'};
 var ARTS=['Rotwein','Weißwein','Roséwein','Schaumwein','Dessertwein'];
@@ -301,6 +301,7 @@ function bestPhase(g){
   var f=(YEAR-g.von)/(g.ende-g.von);
   return f>=1/3&&f<=0.8;
 }
+function bpRow(r){return bestPhase({ring:ringOf(r),von:year(r.trinkreife_start),ende:year(r.trinkreife_ende)})}
 function bpTag(g){return bestPhase(g)?'<div class="tag bp">◆ beste Phase</div>':''}
 function windowTxt(g){
   if(g.von==null&&g.ende==null)return 'kein Fenster hinterlegt';
@@ -322,6 +323,7 @@ function viewKeller(){
   var base=all.filter(function(r){
     if(!passF(r))return false;
     if(S.dq&&!dqDef(S.dq)[2](r))return false;
+    if(S.bp&&!bpRow(r))return false;
     if(f==='lief')return isLief(r);
     if(f==='res')return isRes(r);
     if(f==='alle')return true;
@@ -338,8 +340,9 @@ function viewKeller(){
   h+=anBannerHtml();
   h+='<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#44534A" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Wein, Produzent, Traube oder ID" value="'+esc(S.q)+'" autocomplete="off"></label>';
   h+=chipsKeller();
-  var nf=fcount()+(S.dq?1:0);
+  var nf=fcount()+(S.dq?1:0)+(S.bp?1:0);
   h+='<div class="fbar"><button class="pill'+(nf?' act':'')+'" data-act="fopen">Filter'+(nf?' · '+nf:'')+'</button><button class="pill" data-act="legend">Legende</button>';
+  if(S.bp)h+='<button class="pill act" data-act="bpclr">◆ Beste Phase ×</button>';
   if(S.dq)h+='<button class="pill act" data-act="dqclr">'+esc(dqDef(S.dq)[1])+' ×</button>';
   FK.forEach(function(k){S.f[k].forEach(function(x){h+='<button class="pill act" data-act="fclr" data-k="'+k+'" data-v="'+esc(x)+'">'+(k==='land'?flag(x)+' ':'')+esc(x)+' ×</button>'})});
   h+='</div>';
@@ -611,7 +614,9 @@ function sheetHtml(){
 function fsheetHtml(){
   if(!S.fsheet)return '';
   var h='<div class="ov" data-act="fclose"><div class="sheet" data-stop="1"><h2>Filter</h2>';
-  var n=kellerRows().filter(function(r){return passF(r)}).length;
+  var n=kellerRows().filter(function(r){return passF(r)&&(!S.bp||bpRow(r))}).length;
+  var nbp=kellerRows().filter(function(r){return passF(r)&&bpRow(r)}).length;
+  h+='<div class="fsec">Trinkreife</div><div class="quick"><button type="button" data-act="bptog" class="'+(S.bp?'on':'')+'">◆ Beste Phase '+nbp+'</button></div>';
   function sec(title,k,list,lab){
     h+='<div class="fsec">'+esc(title)+'</div><div class="quick">';
     list.forEach(function(x){h+='<button type="button" data-act="fset" data-k="'+k+'" data-v="'+esc(x[0])+'" class="'+(S.f[k].indexOf(x[0])>=0?'on':'')+'">'+(lab?lab(x[0]):'')+esc(x[0])+' '+x[1]+'</button>'});
@@ -1286,7 +1291,9 @@ document.addEventListener('click',function(ev){
   else if(a==='fclose'){if(ev.target.closest('[data-stop]')&&t.classList.contains('ov')&&ev.target.closest('.sheet'))return;S.fsheet=false;render()}
   else if(a==='fset'){var k=t.getAttribute('data-k'),i=S.f[k].indexOf(v);if(i>=0)S.f[k].splice(i,1);else S.f[k].push(v);if(k==='land')fclean();render()}
   else if(a==='fclr'){var k2=t.getAttribute('data-k'),i2=S.f[k2].indexOf(v);if(i2>=0)S.f[k2].splice(i2,1);if(k2==='land')fclean();render()}
-  else if(a==='freset'){S.f=emptyF();S.dq='';render()}
+  else if(a==='freset'){S.f=emptyF();S.dq='';S.bp=false;render()}
+  else if(a==='bptog'){S.bp=!S.bp;render()}
+  else if(a==='bpclr'){S.bp=false;render()}
   else if(a==='sort'){S.sheet={type:'sort'};render()}
   else if(a==='setsort'){S.sort=parseInt(v,10)||0;S.sheet=null;render()}
   else if(a==='legend'){S.sheet={type:'legend'};render()}

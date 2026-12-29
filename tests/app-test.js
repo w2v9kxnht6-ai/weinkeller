@@ -121,6 +121,10 @@ let fails=0;function ok(c,m){console.log((c?'OK   ':'FAIL ')+m);if(!c)fails++}
   ok(await p.isVisible('.trow:has-text("Geschenk") >> text=beste Phase')&&!(await p.isVisible('.trow:has-text("Rotwein Reserve")')),'Beste Phase: Testgut C (2022–2030) ja, Testgut A (ab 2026) nein');
   await p.click('[data-act=tab][data-v=keller]');
   ok(await p.isVisible('.row:has-text("Testgut C") >> text=beste Phase')&&!(await p.isVisible('.row:has-text("Testgut A") >> text=beste Phase')),'Zeichen „beste Phase“ in der Kellerliste');
+  await p.click('[data-act=fopen]');await p.click('[data-act=bptog]');await p.click('.sheet [data-act=fclose]');
+  ok(await p.isVisible('.row:has-text("Testgut C")')&&!(await p.isVisible('.row:has-text("Testgut A")'))&&await p.isVisible('[data-act=bpclr]'),'Keller-Filter „Beste Phase“');
+  await p.click('[data-act=bpclr]');
+  ok(await p.isVisible('.row:has-text("Testgut A")'),'Keller-Filter „Beste Phase“ entfernt');
     ok(errs.length===0,'keine JavaScript-Fehler '+errs.join(' | '));
   await b.close();console.log(fails?fails+' Fehler':'Alle Tests bestanden');process.exit(fails?1:0);
 })();
