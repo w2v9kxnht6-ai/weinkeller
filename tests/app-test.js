@@ -117,6 +117,10 @@ let fails=0;function ok(c,m){console.log((c?'OK   ':'FAIL ')+m);if(!c)fails++}
   ok(T.anlaesse[0].status==='abgeschlossen'&&T.anlass_flaschen.find(f=>f.id===2).favorit===true,'Anlass abgeschlossen, Favorit gespeichert');
   await p.click('[data-act=anback]');await p.click('[data-act=tab][data-v=getrunken]');
   ok(await p.isVisible('text=🏆 Favorit'),'Getrunken zeigt Anlass und Favorit');
+  await p.click('[data-act=tab][data-v=trink]');await p.click('[data-act=tfilter][data-v=bp]');
+  ok(await p.isVisible('.trow:has-text("Geschenk") >> text=beste Phase')&&!(await p.isVisible('.trow:has-text("Rotwein Reserve")')),'Beste Phase: Testgut C (2022–2030) ja, Testgut A (ab 2026) nein');
+  await p.click('[data-act=tab][data-v=keller]');
+  ok(await p.isVisible('.row:has-text("Testgut C") >> text=beste Phase')&&!(await p.isVisible('.row:has-text("Testgut A") >> text=beste Phase')),'Zeichen „beste Phase“ in der Kellerliste');
     ok(errs.length===0,'keine JavaScript-Fehler '+errs.join(' | '));
   await b.close();console.log(fails?fails+' Fehler':'Alle Tests bestanden');process.exit(fails?1:0);
 })();
